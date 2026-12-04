@@ -395,26 +395,40 @@
     if (on === v.trial && (!on || hallGroup)) { dirty = true; return; }
     v.trial = on;
     if (on) { buildRing(); if (v.set) v.set.group.visible = false; hideRitsu(); trialYaw = Math.PI / 2; }
-    else { if (hallGroup) { hallGroup.visible = false; } if (v.set) v.set.group.visible = true; placeStage(false); applyEnv(); }
+    else { if (hallGroup) { hallGroup.visible = false; } judgeShow(false, true); if (v.set) v.set.group.visible = true; placeStage(false); applyEnv(); }
     snapCam = true; dirty = true;
   };
   var ring = null, trialYaw = 0, trialYawTo = 0;
   function chIdx() { return Math.max(0, GM.chapters.indexOf(St.s && St.s.chapter)); }
+  // GM.fates 沿用 2D 版手账的表：「从第 n 章起显示」。手账要等到下一章才写「死亡」，
+  // 但审判时这一章的死者已经不在了（第 n-1 章的寄合 / 审判就是为他开的），所以死亡提前一章；
+  // 被关押则发生在审判结束时，从第 n 章起才缺席。
   R.fateOf = function (id) {
     var f = GM.fates && GM.fates[id], ov = GM.fateOverride && GM.fateOverride(id, chIdx());
     if (ov) return ov;
-    return f && chIdx() >= f[0] ? f[1] : null;
+    if (!f) return null;
+    var dead = /死/.test(f[1]);
+    return chIdx() >= f[0] - (dead ? 1 : 0) ? f[1] : null;
   };
   function buildRing() {
     if (!hallGroup) { hallGroup = new THREE.Group(); root.add(hallGroup); }
     hallGroup.visible = true;
     var key = chIdx() + ':' + (GM.trialStyle || 'hall');
-    if (ring && ring.key === key) { ring.seats.forEach(function (s) { if (s.actor) { hallGroup.add(s.actor.root); s.actor.setPose(s.pose); s.actor.setExpr('normal'); s.actor.root.position.copy(s.pos); s.actor.lookAt(0, 0, true); } }); applyHallEnv(); return; }
+    if (ring && ring.key === key) { ring.seats.forEach(function (s) { if (s.actor) { hallGroup.add(s.actor.root); s.actor.setPose(s.pose); s.actor.setExpr('normal'); s.actor.root.position.copy(s.pos); s.actor.lookAt(0, 0, true); s.actor.root.visible = true; } }); judgeShow(false); applyHallEnv(); return; }
     if (ring) { ring.seats.forEach(function (s) { if (s.actor && s.actor.root.parent) s.actor.root.parent.remove(s.actor.root); }); K.dispose(ring.group); hallGroup.remove(ring.group); }
     ring = R.buildHall(GM.trialStyle || 'hall', true);
     ring.key = key;
     hallGroup.add(ring.group);
     applyHallEnv();
+  }
+  // 判官 / 白蛾只在说话时以幻影浮现；离开审判时恢复成普通模型（其他场景可能还要用到）
+  function judgeShow(on, restore) {
+    if (!ring) return;
+    ring.seats.forEach(function (s) {
+      if (!s.judge || !s.actor) return;
+      if (restore) { DM.Hall3D.ghost(s.actor, false); s.actor.root.visible = true; return; }
+      DM.Hall3D.ghost(s.actor, true); s.actor.root.visible = !!on;
+    });
   }
   function applyHallEnv() {
     var e = ring.env;
@@ -447,6 +461,7 @@
   R.trialSpeaker = function (id, expr) {
     v.speaker = { id: id, expr: expr || 'normal' }; v.speakerT = 0;
     var s = R.seatOf(id);
+    if (v.trial) judgeShow(!!(s && s.judge));
     if (s && s.actor) { s.actor.setExpr(expr || 'normal'); var pose = { angry: 'point', think: 'think', surprise: 'surprise', shock: 'shock', sad: 'sad' }[expr] || s.pose; s.actor.setPose(pose === 'normal' ? s.pose : pose); }
     if (s) trialYawTo = s.ang;
     dirty = true;

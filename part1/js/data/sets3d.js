@@ -46,8 +46,9 @@
     music: { P: m(MANSION, { wall: '#2a2a40', cloth: '#3a2a5a' }), W: 12, anchors3d: { stand: { type: 'easel', h: 1.3 }, cassette: { type: 'radio', w: 0.6, h: 0.3, y: 0.78 }, records: { type: 'shelf' } },
       extra: function (g, set, K, PR) { var t = K.group(g, 3.2, 0, -2.6); PR.B.table(t, 1.2, 0.78, 0.6, set.P); } },
     cellar: { P: { wall: '#4a4440', wallTex: 'brick', floor: '#3a3634', floorTex: 'stone', wood: '#4a3020', ceil: '#1a1816', hemi: 0.38, hemiSky: '#a09080' }, W: 12, H: 3.6,
-      anchors3d: { west_stair: { type: 'door', place: 'wall', w: 1.6, h: 2.5, y: 0, opts: { color: '#2a2220' } }, east_stair: { type: 'door', place: 'wall', w: 1.6, h: 2.5, y: 0, opts: { color: '#2a2220' } },
-        west_plate: { type: 'plate', y: 2.62, w: 0.9, h: 0.26, label: '西楼梯', labelH: 0.16 }, east_plate: { type: 'plate', y: 2.62, w: 0.9, h: 0.26, label: '东楼梯', labelH: 0.16 },
+      anchors3d: { west_stair: { type: 'door', place: 'wall', w: 1.6, h: 2.2, y: 0, opts: { color: '#2a2220' } }, east_stair: { type: 'door', place: 'wall', w: 1.6, h: 2.2, y: 0, opts: { color: '#2a2220' } },
+        // 剧本：铜牌挂在门上方约 2.4 米处，「东楼梯」那块略宽
+        west_plate: { type: 'plate', y: 2.3, w: 0.86, h: 0.26, label: '西楼梯', labelH: 0.16 }, east_plate: { type: 'plate', y: 2.3, w: 0.98, h: 0.26, label: '东楼梯', labelH: 0.16 },
         lantern: { type: 'hanginglamp', place: 'ceil', z: -1.4 }, floor: { type: 'none', place: 'flat' }, wine_rack: { w: 4.2, h: 2.3 } },
       variants: { swapped: { anchors3d: null } } },
     east_corridor: { P: MANSION, W: 15, zb: -1.6, zf: 4, stageZ: 1.2, depthSpread: 0.6, anchors3d: { floor: { type: 'carpet', place: 'flat', w: 13, d: 1.4, z: 1.3 }, window: { side: 'L', z: 1.2 } } },
@@ -107,7 +108,7 @@
   // 地下酒窖「铜牌被互换」
   DM.SETS3D.cellar.variants.swapped.anchors3d = (function () {
     var a = {}, src = DM.SETS3D.cellar.anchors3d, k; for (k in src) a[k] = src[k];
-    a.west_plate = m(src.west_plate, { label: '东楼梯' }); a.east_plate = m(src.east_plate, { label: '西楼梯' });
+    a.west_plate = m(src.west_plate, { label: '东楼梯', w: src.east_plate.w }); a.east_plate = m(src.east_plate, { label: '西楼梯', w: src.west_plate.w });
     return a;
   })();
 })();

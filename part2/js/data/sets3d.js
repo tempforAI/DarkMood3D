@@ -185,17 +185,32 @@
       // past：1983 年的雪夜，村里三十二盏灯全亮着
       variants: { past: { anchors3d: null, P: m(SNOW_DUSK, { bg: '#2e3048', fog: ['#2e3048', 24, 110], hemi: 0.6, hemiSky: '#c8b8b0', sun: '#ffd0a0' }) } },
       extra: function (g, set, K, PR, variant) {
-        // 炭烧小屋前的山崖：俯瞰下方的村子，雪夜里亮着几盏灯
+        // 炭烧小屋前的山崖：俯瞰下方的村子
         var past = variant === 'past';
         set.colliders.push({ x0: -30, x1: 30, z0: -40, z1: -1.6 });
         K.box(g, 90, 0.2, 60, K.mat({ color: set.P.floor, tex: set.P.floorTex, rx: 30, ry: 20 }), 0, -7.2, -36).castShadow = false;
         var cl = K.group(g, 0, -7, -3.2); PR.B.cliff(cl, 30, 7, 3, set.P, { color: '#5a5a62' });
-        for (var i = 0; i < 12; i++) {
-          var hx = -16 + i * 3.0, hz = -24 - (i % 3) * 3.4 - (i % 2) * 1.5;
-          var h = K.group(g, hx, -7, hz); PR.B.house(h, 2.2, 1.6, 1.8, set.P, { wall: '#4a3e36', roof: '#2a2420', snow: true });
-          if (past || i % 3 === 1) K.box(g, 0.35, 0.3, 0.05, K.glow('#ffc070'), hx, -6.4, hz + 0.95);
+        // 和 2D 原版一致：约四十户人家；1983 年亮着三十二盏灯，2003 年只剩十一盏（剧本线索「三十二盏灯」）
+        var rnd = (function (a) { return function () { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; })(1983), houses = [];
+        while (houses.length < 38) {
+          var hx = -20 + rnd() * 40, hz = -21 - rnd() * 16;
+          if (Math.abs(hx - 1) < 2.6 && hz < -31) continue;          // 给火见橹让位
+          if (Math.abs(hx + 8) < 3.6 && Math.abs(hz + 30) < 2.6) continue; // 给分校让位
+          if (houses.some(function (o) { return Math.abs(o[0] - hx) < 2.3 && Math.abs(o[1] - hz) < 2.0; })) continue;
+          houses.push([hx, hz]);
         }
+        var order = houses.map(function (_, i) { return i; });
+        for (var k = order.length - 1; k > 0; k--) { var j = Math.floor(rnd() * (k + 1)), t2 = order[k]; order[k] = order[j]; order[j] = t2; }
+        var lit = {}; order.slice(0, past ? 32 : 11).forEach(function (i) { lit[i] = 1; });
+        houses.forEach(function (o, i) {
+          var h = K.group(g, o[0], -7, o[1]); PR.B.house(h, 1.8, 1.3, 1.5, set.P, { wall: '#4a3e36', roof: '#2a2420', snow: true });
+          if (lit[i]) K.box(g, 0.32, 0.26, 0.05, K.glow('#ffc070'), o[0], -6.5, o[1] + 0.8);
+        });
+        // 分校：1983 年窗里有光
+        if (past) K.box(g, 2.4, 0.5, 0.05, K.glow('#ffd080'), -8, -5.6, -28.45);
+        // 雪葬谷上的吊桥：桥灯 1983 年一串全亮，2003 年只剩一盏
         K.box(g, 6, 0.2, 0.8, K.mat('#4a3a2e'), 14, -6.6, -38);
+        for (var l = 0; l < 11; l++) { var on = past || l === 3; K.sphere(g, on ? 0.12 : 0.07, on ? K.glow('#ffd890') : K.mat('#3c4050'), 11.2 + l * 0.56, -6.25, -37.6); }
         trees(g, set, K, PR, 8, -44, 60, 8);
         mountains(g, set, K, PR, -70);
       } },

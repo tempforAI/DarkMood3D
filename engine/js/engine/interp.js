@@ -123,6 +123,8 @@
       return UI.say({ kind: op.op, text: op.text });
     }
     var a = op.args || [], s = sc();
+    // 扩展点：各部可以在自己的文件夹里注册新指令（先往 DM.SCRIPT_COMMANDS 里登记参数格式）
+    if (DM.CMDS && DM.CMDS[op.cmd]) return DM.CMDS[op.cmd](a, op, s);
     switch (op.cmd) {
       case 'bg': {
         UI.showDialog(false);

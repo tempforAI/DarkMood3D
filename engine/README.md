@@ -28,6 +28,8 @@
   - `look`: `'voxel'`（体素像素风）或 `'hd'`（平滑高清）
   - `trialStyle`: `'hall'` 或 `'irori'`（也可以在 `hall.js` 里加新的审判厅，函数名即样式名）
   - `trialBg`、`judgeId`、`seats`、`fates`、`fateOverride`、`outdoor`、`titleBg`、`mapTitle`、`hpName`、`playerId`（默认 `ritsu`）
+  - `fates`：沿用 2D 版手账的表 `{ id: [n, '死亡' | '鸦笼' | …] }`（从第 n 章起手账显示）。审判厅据此摆空位：状态含「死」的从第 n-1 章的审判起缺席（那次审判就是为他开的），其余（被关押等）从第 n 章起缺席。
+  - `judgeId`：只靠广播 / 喇叭说话、从不在场的「主持者」（判官、白蛾）。审判厅里不给它实体座位，只在它说话时以半透明红色幻影浮现。
 - `js/data/characters.js`、`locations.js`、`chapters/*.js`、`freetime.js`：原作剧情数据，原样复制。
 - `js/data/endings.js`：`DM.ENDINGS`（没有分支结局就写空对象）。
 - `js/data/sets3d.js`：`DM.SETS3D`（每个场景的 3D 配置，见 part1 的写法：`kind`、`W/D/H`、墙地面材质、`anchors3d` 覆盖自动摆放）与 `DM.MAP3D`（地图沙盘每个区域放什么模型）。没写配置的场景也能自动生成。

@@ -7,6 +7,22 @@
   var H = DM.Hall3D = {};
   var GM = DM.GAME;
 
+  // 判官 / 白蛾：原作里只通过广播喇叭说话，从不在场。3D 版不让它以实体坐在厅里，
+  // 只在它说话时以半透明的红色幻影浮现（对应 2D 版「红色光晕 + 立绘」的演出）。
+  H.ghost = function (actor, on) {
+    actor.root.traverse(function (o) {
+      if (!o.isMesh && !o.isSprite) return;
+      if (on) {
+        if (o.userData.solidMat) return;
+        o.userData.solidMat = o.material;
+        var m = o.material.clone(); m.transparent = true; m.opacity = 0.5; m.depthWrite = false;
+        if (m.color) m.color.lerp(new THREE.Color('#ff3048'), 0.45);
+        if (m.emissive) { m.emissive.set('#5a0010'); }
+        o.material = m; o.castShadow = false;
+      } else if (o.userData.solidMat) { o.material.dispose(); o.material = o.userData.solidMat; delete o.userData.solidMat; o.castShadow = true; }
+    });
+  };
+
   // 遗像牌：脸 + 红叉（死亡）或铁栏（被关押）
   function standee(id, fate) {
     var c = document.createElement('canvas'); c.width = 96; c.height = 128;
@@ -49,7 +65,7 @@
     K.cyl(g, 1.2, 1.2, 0.03, K.mat('#141014'), 0, 0, 0, 24);
     var crow = K.sphere(g, 0.35, K.mat('#5a1018'), 0, 0.03, 0); crow.scale.set(0.8, 0.05, 1.2);
     K.box(g, 1.6, 0.025, 9, K.mat({ color: '#6a1a24', tex: 'carpet', rx: 1, ry: 5 }), 0, 0, 5);
-    // 判官席：北侧高台
+    // 北侧高台：彩窗下的石龛（原作里判官的声音从这里的旧喇叭落下，判官本人从不在场）
     var plat = K.mat({ color: '#3a343e', tex: 'stone', rx: 2, ry: 1 });
     K.box(g, 5, 1.8, 3, plat, 0, 0, -8.2);
     for (var i = 0; i < 4; i++) K.box(g, 2.2, 0.45 * (i + 1), 0.5, plat, 0, 0, -6.45 + (3 - i) * 0.5);
@@ -103,6 +119,11 @@
       if (fate) {
         var sd2 = standee(id, fate); sd2.position.set(0, 1.42, 0.0); pg.add(sd2);
         var stick = K.box(pg, 0.04, 0.4, 0.04, K.mat('#2a2a2a'), 0, 1.0, -0.05);
+        if (fate === '死亡') {   // 剧本：死者的证言台上放着一束白菊
+          var fl = K.group(pg, 0.22, 1.06, 0.1); fl.rotation.y = 0.5; fl.rotation.z = Math.PI / 2 - 0.15;
+          var stem = K.mat('#3a5a30'), pet = K.mat('#f2f0e8');
+          for (var q = 0; q < 5; q++) { var oy = (q - 2) * 0.035; K.box(fl, 0.012, 0.32, 0.012, stem, 0, -0.16, oy); K.sphere(fl, 0.035, pet, 0, 0.17 + (q % 2) * 0.03, oy); }
+        }
         seat.absent = fate; seat.headPos = new THREE.Vector3(px, 1.42, pz);
         seat.actor = null;
       } else {
@@ -112,7 +133,7 @@
       seats.push(seat);
     });
     if (withSeats && GM.judgeId) {
-      var J = C3.get(GM.judgeId); J.sitting = false; J.root.position.set(0, 1.8, -8.1); J.lookAt(0, 0, true); J.setPose('normal'); J.root.visible = true; g.add(J.root);
+      var J = C3.get(GM.judgeId); J.sitting = false; J.root.position.set(0, 1.8, -8.1); J.lookAt(0, 0, true); J.setPose('normal'); H.ghost(J, true); J.root.visible = false; g.add(J.root);
       seats.push({ id: GM.judgeId, judge: true, ang: -Math.PI / 2, pos: J.root.position.clone(), pose: 'normal', actor: J });
     }
     return {
@@ -147,7 +168,7 @@
     var lights = [];
     function pl(x, y, z, c, i, d, fl) { var L = new THREE.PointLight(c, i, d, 1.6); L.position.set(x, y, z); g.add(L); lights.push({ light: L, base: i, flicker: fl, phase: Math.random() * 9 }); }
     pl(0, 0.7, 0, '#ff8a3a', 2.4, 9, true);
-    // 判官席：北侧一段高起的板间，挂着蛾纹幕
+    // 上座：北侧一段高起的板间，挂着蛾纹幕（白蛾只通过广播说话，本人从不在场）
     K.box(g, 4.4, 0.45, 2.2, wood, 0, 0, -D / 2 + 1.3);
     K.box(g, 1.0, 0.1, 1.0, K.mat('#6a2030', { tex: 'fabric' }), 0, 0.45, -D / 2 + 1.2);
     var cur = K.mat({ color: '#2a2a3a', tex: 'fabric' });
@@ -182,8 +203,8 @@
       seats.push(seat);
     });
     if (withSeats && GM.judgeId) {
-      var J = C3.get(GM.judgeId); J.sitting = true; J.root.position.set(0, 0.45 + 0.1 - J.legH, -D / 2 + 1.4); J.lookAt(0, 0, true); J.setPose('sit'); J.root.visible = true; g.add(J.root);
-      seats.push({ id: GM.judgeId, judge: true, ang: -Math.PI / 2, pos: J.root.position.clone(), pose: 'sit', actor: J });
+      var J = C3.get(GM.judgeId); J.sitting = false; J.root.position.set(0, 1.2, -D / 2 + 0.9); J.lookAt(0, 0, true); J.setPose('normal'); H.ghost(J, true); J.root.visible = false; g.add(J.root);
+      seats.push({ id: GM.judgeId, judge: true, ang: -Math.PI / 2, pos: J.root.position.clone(), pose: 'normal', actor: J });
     }
     var anchors = {};
     return {

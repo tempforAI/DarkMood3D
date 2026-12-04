@@ -150,12 +150,20 @@
     var fn = {
       debate: debate, rebuttal: debate, present: present, pick: pick, keyword: keyword,
       logic: logic, reconstruct: reconstruct, vote: vote
-    }[def.type];
+    }[def.type] || G.extra[def.type];
     if (!fn) { console.error('未知小游戏类型', def.type); return Promise.resolve(); }
     G.current = def;
     start3d();
     return fn(def).then(function () { G.current = null; end3d(); closeLayer(); if (cap) cap.style.visibility = ''; });
   };
+  // 扩展点：各部在自己的文件夹里注册新的小游戏类型。fn(def, api) 返回 Promise，结束时 resolve。
+  // api 是本文件的内部工具：layer / closeLayer / viewDiv / banner / msg / wrong / succeed / thresholds /
+  // mindSpace / mind / camPoint / q3d / placeQ / pin / onTick / chapterEvidence / evDesc / ease / setCtl（给自动测试挂 solve）。
+  G.extra = {};
+  G.register = function (type, fn) { G.extra[type] = function (def) { return fn(def, G.api); }; };
+  G.api = { layer: layer, closeLayer: closeLayer, viewDiv: viewDiv, banner: banner, msg: msg, wrong: wrong, succeed: succeed,
+    thresholds: thresholds, mindSpace: mindSpace, mind: mind, camPoint: camPoint, q3d: q3d, placeQ: placeQ, pin: pin, onTick: onTick,
+    chapterEvidence: chapterEvidence, evDesc: evDesc, ease: ease, setCtl: function (c) { ctl = c; }, setActive: function (a) { active = a; } };
   // 自动测试用
   G.solve = function () { if (ctl && ctl.solve) { ctl.solve(); return true; } return false; };
   G.fail = function () { if (ctl && ctl.fail) { ctl.fail(); return true; } return false; };
