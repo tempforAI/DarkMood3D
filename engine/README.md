@@ -45,3 +45,13 @@ node part1/tools/validate.js
 node part2/tools/validate.js
 ```
 `autoplay.js` 用无头浏览器自动推进对话、跑遍调查点、解开所有小游戏（引擎提供 `DM.Games.solve()` / `DM.Games.fail()` 与 `DM.Explore.debugTrigger(i)` 测试接口），报告控制台错误。
+
+## 扩展点（第三部以后用）
+
+引擎文件只由引擎维护者改；每部在自己的文件夹里用下面这些钩子加东西，在 `index.html` 里把自己的脚本放在引擎脚本之后、`js/main.js` 之前。
+
+- **新剧本指令**：`DM.SCRIPT_COMMANDS.forum = 'words';`（参数格式：`words` / `text` / `first+text` / `words+text`），再注册执行函数 `DM.CMDS = DM.CMDS || {}; DM.CMDS.forum = function (args, op, sceneState) { … 返回 Promise 或 undefined };`。
+- **新小游戏类型**：`DM.Games.register('frames', function (def, api) { … return Promise; })`。`api` 里有内部工具：`layer`、`closeLayer`、`viewDiv`、`banner`、`msg`、`wrong`（扣信念 + 按次数给提示）、`succeed`、`thresholds`、`mindSpace`、`mind`、`camPoint`、`q3d`、`placeQ`、`pin`、`onTick`、`chapterEvidence`、`evDesc`、`ease`、`setCtl({solve})`（给自动测试）、`setActive({key})`（键盘）。规则请照 2D 原版的 `games.js` 写。
+- **新道具模型**：`DM.Props3D.B.myProp = function (g, w, h, d, P, o) { … }`，并往 `DM.Props3D.RULES` 前面插一条 `[/正则/, 'myProp', 'floor', { w, h, d }]` 让锚点名自动对应；也可以在 `sets3d.js` 的 `anchors3d` 里直接写 `type: 'myProp'`，或用 `extra(g, set, K, PR, variant)` 自由搭建。
+- **新审判厅**：`DM.Hall3D.myStyle = function (withSeats) { … }`，`game.js` 里写 `trialStyle: 'myStyle'`（返回值的字段照 `hall.js` 里的 `hall` / `irori`）。
+- **人物外观**：由 `characters.js` 的 `visual` 字段生成，不需要另外注册。
