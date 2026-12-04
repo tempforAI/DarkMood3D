@@ -94,8 +94,18 @@
   R.bgReady = function () { return true; };
   R.prefetch = function () {};
   R.set = function () { return v.set; };
+  // 场景状态钩子：DM.SETS3D[id].state(ctx) 可返回一个 3D 专用变体名（剧本只写了 @bg id 时用），
+  // 用于原作没有画成变体、但剧本写明的现场状态（例如案发现场、某物被拿走之后）。
+  R.stateCtx = function () {
+    var s = St.s || {}, prog = s.prog, label = null, best = -1;
+    var p = prog && DM.Interp && DM.Interp.progs && DM.Interp.progs[prog];
+    if (p && p.labels) for (var k in p.labels) if (p.labels[k] <= (s.ip || 0) && p.labels[k] > best) { best = p.labels[k]; label = k; }
+    return { s: s, ch: chIdx(), chapter: s.chapter, flags: s.flags || {}, caption: s.caption || '', prog: prog, label: label, ip: s.ip || 0, trial: !!s.trial };
+  };
   R.setBg = function (id, variant) {
     id = id || 'black';
+    var cfg3 = DM.SETS3D && DM.SETS3D[id];
+    if (!variant && cfg3 && cfg3.state) { try { variant = cfg3.state(R.stateCtx()) || null; } catch (e) { console.warn('set state', id, e); } }
     if (v.bgId === id && (v.variant || '') === (variant || '') && v.set) return;
     v.bgId = id; v.variant = variant || null;
     if (v.mode === 'title' && id !== (GM.titleBg || 'title')) v.mode = 'scene';
