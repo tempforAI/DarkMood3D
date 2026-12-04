@@ -138,10 +138,11 @@
   B.stove = function (g, w, h, d, P, o) { // 炉灶 / 暖炉
     var mt = m(P.stoveColor || '#2a2a30', { metal: 0.5, rough: 0.5 });
     box(g, w, Math.min(h, 0.95), d, mt, 0, 0, 0);
-    box(g, w * 0.5, 0.25, 0.02, glow('#ff6a20'), 0, 0.25, d / 2 + 0.005);
+    var cold = o && o.cold;
+    box(g, w * 0.5, 0.25, 0.02, cold ? m('#141418') : glow('#ff6a20'), 0, 0.25, d / 2 + 0.005);
     if (h > 1.2) cyl(g, 0.1, 0.1, h - 0.95, mt, w * 0.3, 0.95, -d * 0.25);
     for (var i = 0; i < 2; i++) cyl(g, 0.13, 0.13, 0.04, m('#141418'), -w * 0.25 + i * w * 0.4, Math.min(h, 0.95), 0.05);
-    return { light: { color: '#ff7a30', intensity: 0.8, dist: 4, y: 0.4, z: d / 2 + 0.3, flicker: true } };
+    return cold ? null : { light: { color: '#ff7a30', intensity: 0.8, dist: 4, y: 0.4, z: d / 2 + 0.3, flicker: true } };
   };
   B.heater = function (g, w, h, d, P) { box(g, Math.max(0.4, w), 0.55, 0.35, m('#c8c0b0'), 0, 0, 0); box(g, Math.max(0.4, w) * 0.7, 0.25, 0.02, glow('#ff8040'), 0, 0.12, 0.18); return { light: { color: '#ff8a50', intensity: 0.6, dist: 3, y: 0.3, z: 0.4 } }; };
   B.sink = function (g, w, h, d, P) { box(g, w, 0.85, d, m('#d8d4cc'), 0, 0, 0); box(g, w * 0.6, 0.04, d * 0.6, m('#8a9098', { metal: 0.6 }), 0, 0.85, 0); cyl(g, 0.03, 0.03, 0.3, m('#a0a8b0', { metal: 0.8 }), 0, 0.85, -d * 0.35); };
@@ -216,7 +217,7 @@
     box(g, w, h, 0.05, wood(P, -0.3), 0, 0, 0); box(g, w * 0.9, h * 0.86, 0.02, m(c), 0, h * 0.07, 0.03);
     if (!(o && o.blank)) for (var i = 0; i < 4; i++) box(g, w * (0.5 + (i % 2) * 0.2), h * 0.05, 0.01, m(o && o.ink || '#3a3028'), -w * 0.1, h * (0.25 + i * 0.15), 0.045);
   };
-  B.plate = function (g, w, h, d, P) { box(g, w, h, 0.03, m('#b08a40', { metal: 0.7, rough: 0.3 }), 0, 0, 0); box(g, w * 0.7, h * 0.3, 0.01, m('#3a2a10'), 0, h * 0.35, 0.02); };
+  B.plate = function (g, w, h, d, P, o) { box(g, w, h, 0.03, o && o.color ? m(o.color, o.wood ? { tex: 'planks_v' } : { metal: 0.5, rough: 0.5 }) : m('#b08a40', { metal: 0.7, rough: 0.3 }), 0, 0, 0); box(g, w * 0.7, h * 0.3, 0.01, m('#3a2a10'), 0, h * 0.35, 0.02); };
   B.switch = function (g, w, h, d, P) { box(g, 0.1, 0.14, 0.03, m('#e8e0d0'), 0, 0, 0); box(g, 0.03, 0.05, 0.03, m('#8a8070'), 0, 0.05, 0.02); };
   B.tube = function (g, w, h, d, P) { cyl(g, 0.06, 0.06, 0.2, m('#b08a40', { metal: 0.7 }), 0, 0, 0).rotation.x = Math.PI / 2; cyl(g, 0.03, 0.03, 0.6, m('#8a6a30', { metal: 0.7 }), 0, 0.05, -0.05); };
   B.phone = function (g, w, h, d, P, o) { box(g, 0.22, 0.28, 0.12, m(o && o.color || '#141216'), 0, 0, 0); box(g, 0.26, 0.06, 0.08, m('#141216'), 0, 0.28, 0.02); cyl(g, 0.05, 0.05, 0.02, m('#d8d0c0'), 0, 0.12, 0.06).rotation.x = Math.PI / 2; };
@@ -285,7 +286,7 @@
   B.ring = function (g, w, h, d, P) { var t = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 6, 12), m('#5a5a60', { metal: 0.8 })); t.position.y = 0.2; g.add(t); box(g, 0.08, 0.3, 0.08, m('#5a5a60'), 0, -0.1, -0.06); };
   B.railing = function (g, w, h, d, P, o) { var mt = m(o && o.rot ? '#5a4a3a' : '#3a3a40', { metal: 0.5 }); box(g, w, 0.06, 0.08, mt, 0, 1.0, 0); for (var i = 0; i <= Math.round(w / 0.4); i++) box(g, 0.04, 1.0, 0.04, mt, -w / 2 + i * 0.4, 0, 0); };
   B.cable = function (g, w, h, d, P, o) { var c = cyl(g, 0.025, 0.025, Math.hypot(w, h), m('#202024', { metal: 0.6 }), 0, 0, 0); c.rotation.z = Math.atan2(w, h) * (o && o.flip ? 1 : -1); c.position.y = 0; };
-  B.torii = function (g, w, h, d, P) { var red = m('#b0281c'), bk = m('#1a1416'); cyl(g, 0.16, 0.19, h, red, -w * 0.38, 0, 0); cyl(g, 0.16, 0.19, h, red, w * 0.38, 0, 0); box(g, w, 0.22, 0.32, bk, 0, h, 0); box(g, w * 0.88, 0.16, 0.24, red, 0, h * 0.8, 0); box(g, 0.24, h * 0.2, 0.08, bk, 0, h * 0.8, 0.12); };
+  B.torii = function (g, w, h, d, P, o) { var red = m(o && o.color || '#b0281c'), bk = m('#1a1416'); cyl(g, 0.16, 0.19, h, red, -w * 0.38, 0, 0); cyl(g, 0.16, 0.19, h, red, w * 0.38, 0, 0); box(g, w, 0.22, 0.32, bk, 0, h, 0); box(g, w * 0.88, 0.16, 0.24, red, 0, h * 0.8, 0); box(g, 0.24, h * 0.2, 0.08, bk, 0, h * 0.8, 0.12); };
   B.shrineHall = function (g, w, h, d, P, o) {
     var wd = m(o && o.wood || '#6a4028', { tex: 'planks_v' });
     box(g, w, 0.6, d, m(P.stone || '#7a7468', { tex: 'stone' }), 0, 0, 0);
@@ -360,14 +361,14 @@
   B.tokonoma = function (g, w, h, d, P) { box(g, w, 0.2, d, wood(P, -0.2), 0, 0, 0); box(g, w * 0.4, h * 0.6, 0.02, m('#e8e0c8'), 0, h * 0.25, -d / 2 + 0.05); box(g, 0.2, 0.35, 0.2, m('#7a6a5a'), w * 0.25, 0.2, 0); };
   B.kotatsu = function (g, w, h, d, P) { box(g, w, 0.38, d, m(P.cloth || '#8a3a3a', { tex: 'fabric' }), 0, 0, 0); box(g, w * 0.85, 0.05, d * 0.85, wood(P), 0, 0.38, 0); };
   B.butsudan = function (g, w, h, d, P) { box(g, w, h, d, m('#141012', { rough: 0.3 }), 0, 0, 0); box(g, w * 0.8, h * 0.6, 0.02, m('#c9a25a', { metal: 0.6 }), 0, h * 0.25, d / 2); box(g, 0.05, 0.12, 0.05, glow('#ffc060'), -w * 0.2, h * 0.3, d / 2 + 0.05); return { light: { color: '#ffc060', intensity: 0.5, dist: 3, y: h * 0.4, z: d / 2 + 0.2, flicker: true } }; };
-  B.bell = function (g, w, h, d, P) { box(g, w * 1.2, 0.1, 0.1, wood(P, -0.3), 0, h, 0); cyl(g, w * 0.25, w * 0.45, h * 0.8, m('#7a5a2a', { metal: 0.8 }), 0, h * 0.1, 0); };
+  B.bell = function (g, w, h, d, P, o) { box(g, w * 1.2, 0.1, 0.1, wood(P, -0.3), 0, h, 0); cyl(g, w * 0.25, w * 0.45, h * 0.8, m(o && o.color || '#7a5a2a', { metal: 0.8 }), 0, h * 0.1, 0); if (o && o.crack) { var c = box(g, 0.03, h * 0.55, 0.02, m('#101010'), w * 0.08, h * 0.12, w * 0.4); c.rotation.z = 0.25; } };
   B.ladder = function (g, w, h, d, P) { var wd = wood(P, -0.1); box(g, 0.06, h, 0.06, wd, -0.22, 0, 0); box(g, 0.06, h, 0.06, wd, 0.22, 0, 0); for (var i = 0; i < h / 0.35; i++) box(g, 0.44, 0.04, 0.05, wd, 0, i * 0.35 + 0.2, 0); };
   B.watchtower = function (g, w, h, d, P, o) { var wd = wood(P, -0.2); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { box(g, 0.14, h * 0.8, 0.14, wd, q[0] * w * 0.3, 0, q[1] * w * 0.3); }); box(g, w * 0.8, 0.1, w * 0.8, wd, 0, h * 0.8, 0); box(g, w * 0.9, 0.1, w * 0.9, m('#2a2a30', { tex: 'roof' }), 0, h * 0.97, 0); cyl(g, 0.18, 0.28, 0.4, m('#7a5a2a', { metal: 0.8 }), 0, h * 0.82, 0); if (o && o.snow) box(g, w * 0.9, 0.1, w * 0.9, m('#eef2f6'), 0, h * 1.0, 0); };
   B.wheel = function (g, w, h, d, P, o) { var r = Math.min(w, h) * 0.48, wd = wood(P, -0.1); var hub = K.group(g, 0, r, 0); hub.userData.spinZ = o && o.frozen ? 0 : 0.25; for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2; var sp = box(hub, 0.08, r, 0.4, wd, 0, 0, 0); sp.position.set(Math.cos(a) * r / 2, Math.sin(a) * r / 2, 0); sp.rotation.z = a - Math.PI / 2; var p = box(hub, 0.5, 0.06, 0.6, wd, 0, 0, 0); p.position.set(Math.cos(a) * r, Math.sin(a) * r, 0); p.rotation.z = a; } var t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.05, 6, 20), wd); hub.add(t); if (o && o.ice) for (var j = 0; j < 8; j++) box(g, 0.06, 0.4 + (j % 3) * 0.2, 0.06, m('#d8eef8', { transparent: true, opacity: 0.85 }), (j / 7 - 0.5) * w * 0.8, r * 0.4, 0.3); };
   B.mortar = function (g, w, h, d, P) { cyl(g, w * 0.4, w * 0.3, 0.45, m(P.stone || '#6a6460', { tex: 'stone' }), 0, 0, 0); cyl(g, w * 0.3, w * 0.3, 0.02, m('#2a2420'), 0, 0.45, 0); };
   B.pestle = function (g, w, h, d, P) { box(g, 0.25, h * 0.8, 0.25, wood(P, -0.1), 0, h * 0.2, 0); box(g, w * 0.8, 0.12, 0.15, wood(P, -0.3), 0, h * 0.75, -0.3); };
   B.fence = function (g, w, h, d, P, o) { var wd = m(o && o.color || '#5a4a3a', { tex: 'planks_v', rx: 4, ry: 1 }); box(g, w, h, 0.08, wd, 0, 0, 0); if (o && o.snow) box(g, w, 0.1, 0.12, m('#eef2f6'), 0, h, 0); };
-  B.hut = function (g, w, h, d, P, o) { B.house(g, w, h, d, P, { wall: o && o.wall || '#6a5a48', roof: '#3a3028', snow: o && o.snow }); };
+  B.hut = function (g, w, h, d, P, o) { B.house(g, w, h, d, P, { wall: o && o.wall || '#6a5a48', roof: '#3a3028', snow: o && o.snow, dark: o && o.dark }); };
   B.lattice = function (g, w, h, d, P) { var wd = wood(P, -0.4); box(g, w, 0.12, 0.15, wd, 0, 0, 0); box(g, w, 0.12, 0.15, wd, 0, h - 0.12, 0); for (var i = 0; i <= w / 0.22; i++) box(g, 0.08, h, 0.08, wd, -w / 2 + i * 0.22, 0, 0); for (var j = 1; j < 4; j++) box(g, w, 0.06, 0.06, wd, 0, j * h / 4, 0.02); };
   B.straw = function (g, w, h, d, P) { box(g, w, 0.08, d, m('#a8904a', { tex: 'roof', rx: 3, ry: 1 }), 0, 0, 0); };
   B.stoneLantern = function (g, w, h, d, P, o) { var st = m(P.stone || '#7a7468', { tex: 'stone' }); box(g, 0.3, 0.12, 0.3, st, 0, 0, 0); cyl(g, 0.07, 0.07, h * 0.4, st, 0, 0.12, 0); box(g, 0.34, 0.25, 0.34, st, 0, h * 0.4 + 0.12, 0); box(g, 0.14, 0.12, 0.02, glow(o && o.lit ? '#ffc060' : '#2a2420'), 0, h * 0.4 + 0.18, 0.18); var r = box(g, 0.5, 0.12, 0.5, st, 0, h * 0.4 + 0.37, 0); r.rotation.y = 0.78; if (o && o.snow) box(g, 0.45, 0.1, 0.45, m('#eef2f6'), 0, h * 0.4 + 0.49, 0); };
@@ -375,8 +376,10 @@
   B.jizoRow = function (g, w, h, d, P, o) { var n = o && o.single ? 1 : Math.max(3, Math.round(w / 0.55)); for (var i = 0; i < n; i++) { var x = n === 1 ? 0 : (i / (n - 1) - 0.5) * (w - 0.5); cyl(g, 0.16, 0.2, 0.5, m('#8a867c', { tex: 'stone' }), x, 0, 0); K.sphere(g, 0.13, m('#8a867c'), x, 0.62, 0); box(g, 0.3, 0.15, 0.08, m('#c02030'), x, 0.38, 0.12); if (o && o.snow) box(g, 0.22, 0.06, 0.22, m('#eef2f6'), x, 0.74, 0); } };
   B.grave = function (g, w, h, d, P, o) { var st = m(o && o.color || '#7a7870', { tex: 'stone' }); box(g, w * 0.9, 0.2, 0.6, st, 0, 0, 0); box(g, Math.min(0.5, w * 0.6), Math.min(1.4, h), 0.3, st, 0, 0.2, 0); if (o && o.snow) box(g, Math.min(0.5, w * 0.6) + 0.04, 0.08, 0.34, m('#eef2f6'), 0, 0.2 + Math.min(1.4, h), 0); box(g, 0.08, 0.25, 0.08, m('#3a5a2a'), w * 0.3, 0.2, 0.2); };
   B.graves = function (g, w, h, d, P, o) { for (var i = 0; i < 3; i++) { var gg = K.group(g, (i - 1) * w * 0.33, 0, (i % 2) * 0.4 - 0.2); B.grave(gg, w * 0.3, h * (0.7 + (i % 2) * 0.2), 0.6, P, o); } };
-  B.kiln = function (g, w, h, d, P) { var st = m('#5a4a3a', { tex: 'brick' }); box(g, w, h * 0.7, d, st, 0, 0, 0); var r = cyl(g, w * 0.5, w * 0.5, d, st, 0, h * 0.7, 0); r.rotation.x = Math.PI / 2; r.position.y = h * 0.7; r.scale.y = d; box(g, w * 0.35, h * 0.35, 0.04, m('#120a08'), 0, 0, d / 2); box(g, w * 0.25, 0.1, 0.02, glow('#ff5010', 0.8), 0, 0.05, d / 2 + 0.01); return { light: { color: '#ff6a20', intensity: 0.7, dist: 4, y: 0.3, z: d / 2 + 0.3, flicker: true } }; };
-  B.brazier = function (g, w, h, d, P) { cyl(g, w * 0.4, w * 0.3, 0.3, m('#3a3a40', { metal: 0.6 }), 0, 0, 0); box(g, w * 0.4, 0.06, w * 0.4, glow('#ff6a20'), 0, 0.3, 0); return { light: { color: '#ff7a30', intensity: 0.8, dist: 4, y: 0.4, z: 0, flicker: true } }; };
+  B.kiln = function (g, w, h, d, P, o) { var st = m('#5a4a3a', { tex: 'brick' }); box(g, w, h * 0.7, d, st, 0, 0, 0); var r = cyl(g, w * 0.5, w * 0.5, d, st, 0, h * 0.7, 0); r.rotation.x = Math.PI / 2; r.position.y = h * 0.7; r.scale.y = d;
+    if (o && o.cold) { box(g, w * 0.38, h * 0.38, 0.06, m('#7a6650', { tex: 'sand' }), 0, 0, d / 2); return null; } // 窑口用土坯封着，窑壁冰凉
+    box(g, w * 0.35, h * 0.35, 0.04, m('#120a08'), 0, 0, d / 2); box(g, w * 0.25, 0.1, 0.02, glow('#ff5010', 0.8), 0, 0.05, d / 2 + 0.01); return { light: { color: '#ff6a20', intensity: 0.7, dist: 4, y: 0.3, z: d / 2 + 0.3, flicker: true } }; };
+  B.brazier = function (g, w, h, d, P, o) { cyl(g, w * 0.4, w * 0.3, 0.3, m('#3a3a40', { metal: 0.6 }), 0, 0, 0); if (o && o.cold) { box(g, w * 0.4, 0.06, w * 0.4, m('#8a8680', { tex: 'sand' }), 0, 0.3, 0); return null; } box(g, w * 0.4, 0.06, w * 0.4, glow('#ff6a20'), 0, 0.3, 0); return { light: { color: '#ff7a30', intensity: 0.8, dist: 4, y: 0.4, z: 0, flicker: true } }; };
   B.kamidana = function (g, w, h, d, P) { box(g, w, 0.06, 0.3, wood(P, 0.1), 0, 0, 0); box(g, w * 0.4, 0.3, 0.2, wood(P, 0.2), 0, 0.06, 0); box(g, w * 0.5, 0.04, 0.04, m('#f0ece0'), 0, 0.36, 0.12); };
   B.organ = function (g, w, h, d, P) { box(g, w, 1.0, 0.5, wood(P, -0.1), 0, 0, 0); box(g, w * 0.9, 0.04, 0.2, m('#f4f2ec'), 0, 0.72, 0.3); box(g, w, 0.5, 0.2, wood(P, -0.1), 0, 1.0, -0.15); };
   B.blackboard = function (g, w, h, d, P) { B.board(g, w, h, d, P, { color: '#2a3a30', ink: '#e8e8e0' }); };
@@ -392,11 +395,36 @@
   B.shimenawa = function (g, w, h, d, P) { var c = cyl(g, 0.08, 0.08, w, m('#c8b070'), 0, 0, 0); c.rotation.z = Math.PI / 2; c.position.y = 0.08; for (var i = 0; i < 4; i++) box(g, 0.08, 0.3, 0.01, m('#f8f8f4'), (i / 3 - 0.5) * w * 0.8, -0.25, 0.05); };
   B.offeringBox = function (g, w, h, d, P) { box(g, w, h * 0.8, d, wood(P, -0.15), 0, 0, 0); for (var i = 0; i < 6; i++) box(g, w * 0.9, 0.03, 0.05, wood(P, -0.35), 0, h * 0.8, -d / 2 + i * d / 5); };
   B.stage = function (g, w, h, d, P, o) { box(g, w, 1.0, d, wood(P, -0.05), 0, 0, 0); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { box(g, 0.2, h, 0.2, wood(P, -0.25), q[0] * (w / 2 - 0.1), 1.0, q[1] * (d / 2 - 0.1)); }); box(g, w * 1.1, 0.15, d * 1.1, m('#2a2a30', { tex: 'roof' }), 0, h + 1.0, 0); if (o && o.snow) box(g, w * 1.1, 0.14, d * 1.1, m('#eef2f6'), 0, h + 1.15, 0); };
-  B.masks = function (g, w, h, d, P) { for (var i = 0; i < 4; i++) { box(g, 0.18, 0.24, 0.04, m(['#f4f2ec', '#c02030', '#f4f2ec', '#e8c040'][i]), (i - 1.5) * w * 0.25, 0, 0); box(g, 0.04, 0.03, 0.01, m('#141014'), (i - 1.5) * w * 0.25 - 0.04, 0.14, 0.025); box(g, 0.04, 0.03, 0.01, m('#141014'), (i - 1.5) * w * 0.25 + 0.04, 0.14, 0.025); } };
-  B.yukawa = function (g, w, h, d, P) { box(g, w, 0.1, d, m('#eef2f6', { tex: 'snow' }), 0, 0, 0); box(g, w * 0.6, 0.03, 0.3, m('#4a6070'), 0, 0.08, 0); };
+  // o.list：每个挂钩一项，颜色字符串 = 挂着面具，null = 空挂钩（只剩钉子和系绳）
+  B.masks = function (g, w, h, d, P, o) { var list = o && o.list || ['#f4f2ec', '#c02030', '#f4f2ec', '#e8c040'], n = list.length;
+    for (var i = 0; i < n; i++) { var x = (i - (n - 1) / 2) * w / n; cyl(g, 0.012, 0.012, 0.05, m('#3a3a3a'), x, 0.3, 0.02).rotation.x = Math.PI / 2;
+      if (!list[i]) { box(g, 0.01, 0.16, 0.01, m('#c02030'), x, 0.14, 0.03); continue; }
+      box(g, 0.18, 0.24, 0.04, m(list[i]), x, 0.04, 0); box(g, 0.04, 0.03, 0.01, m('#141014'), x - 0.04, 0.18, 0.025); box(g, 0.04, 0.03, 0.01, m('#141014'), x + 0.04, 0.18, 0.025); } };
+  B.yukawa = function (g, w, h, d, P) { // 汤川：冒白汽、冬天也不结冰、水面不积雪
+    var ww = Math.max(0.5, Math.min(w, d) * 0.5), along = w >= d;
+    box(g, w, 0.06, d, m('#eef2f6', { tex: 'snow' }), 0, 0, 0);
+    var wt = box(g, along ? w : ww, 0.03, along ? ww : d, m('#6a9098', { rough: 0.08, metal: 0.2 }), 0, 0.05, 0); wt.userData.wave = true;
+    for (var i = 0; i < 4; i++) { var t = (i + 0.5) / 4 - 0.5, st = K.sphere(g, 0.3, K.glow('#f4f6fa', 0.16), along ? t * w : 0, 0.35 + (i % 2) * 0.2, along ? 0 : t * d); st.scale.y = 0.6; st.userData.spin = 0.15 + i * 0.05; st.material.depthWrite = false; }
+  };
+  // 挂着的衣物：o.kind = 'coat'（大衣，o.cap 加帽子）| 'wader'（胴长）| 'scarf'
+  B.coat = function (g, w, h, d, P, o) { o = o || {}; var c = m(o.color || '#2a3044', { tex: 'fabric' }); box(g, Math.max(0.5, w), 0.05, 0.05, wood(P, -0.3), 0, h, 0); cyl(g, 0.02, 0.02, 0.12, m('#8a8a90', { metal: 0.6 }), 0, h - 0.1, 0.03);
+    if (o.kind === 'scarf') { box(g, 0.18, 0.7, 0.03, m(o.color || '#8a8c90', { tex: 'fabric' }), 0, h - 0.75, 0.05); return; }
+    if (o.kind === 'wader') { box(g, 0.5, 0.55, 0.12, c, 0, h - 0.7, 0.06); box(g, 0.2, 0.75, 0.12, c, -0.13, h - 1.45, 0.06); box(g, 0.2, 0.75, 0.12, c, 0.13, h - 1.45, 0.06); return; }
+    box(g, 0.56, 1.05, 0.14, c, 0, h - 1.15, 0.07); box(g, 0.66, 0.16, 0.16, c, 0, h - 0.24, 0.07); if (o.cap) { cyl(g, 0.15, 0.15, 0.08, c, 0.0, h + 0.05, 0.05); box(g, 0.2, 0.02, 0.1, m('#141418'), 0, h + 0.05, 0.15); } };
+  // 七轮架：o.n 只七轮，o.empty = 空出的格（显示炭灰印）
+  B.shichirinRack = function (g, w, h, d, P, o) { o = o || {}; var n = o.slots || 5, wd = wood(P, -0.2); box(g, w, 0.04, 0.35, wd, 0, h, 0); box(g, w, 0.04, 0.35, wd, 0, 0.02, 0); [-1, 1].forEach(function (s2) { box(g, 0.04, h, 0.35, wd, s2 * (w / 2 - 0.02), 0, 0); });
+    for (var i = 0; i < n; i++) { var x = -w / 2 + (i + 0.5) * w / n; if (o.empty === i) { cyl(g, 0.12, 0.12, 0.005, m('#2a2624'), x, h + 0.04, 0); continue; } cyl(g, 0.11, 0.12, 0.2, m('#a8805a', { tex: 'sand' }), x, h + 0.04, 0); } };
+  // 雪橇（祭典用）
+  B.sled = function (g, w, h, d, P) { var wd = wood(P, -0.1); box(g, w, 0.06, Math.max(0.6, d), wd, 0, 0.2, 0); [-1, 1].forEach(function (s2) { var r = box(g, w * 1.05, 0.05, 0.06, wd, 0, 0.05, s2 * Math.max(0.6, d) * 0.4); r.rotation.z = 0.08; }); };
+  // 混凝土锚碇
+  B.anchorBlock = function (g, w, h, d, P) { box(g, w, h, d, m('#848690', { tex: 'stone' }), 0, 0, 0); };
+  // 单坡的开口棚子（柴棚、水车小屋这类）：只有顶、后墙和两侧墙，正面敞开
+  B.shed = function (g, w, h, d, P, o) { o = o || {}; var wl = m(o.wall || '#6a5a48', { tex: 'planks_v', rx: 2, ry: 1 }); box(g, w, h, 0.1, wl, 0, 0, -d / 2); [-1, 1].forEach(function (s2) { box(g, 0.1, h, d, wl, s2 * w / 2, 0, 0); });
+    var rf = box(g, w * 1.08, 0.1, d * 1.15, m(o.roof || '#3a3028', { tex: 'roof', rx: 3, ry: 2 }), 0, h, 0); rf.rotation.x = 0.18; if (o.snow) { var sn = box(g, w * 1.06, 0.14, d * 1.1, m('#eef2f6', { tex: 'snow' }), 0, h + 0.1, 0); sn.rotation.x = 0.18; }
+    if (o.floor) box(g, w - 0.1, 0.03, d - 0.1, m(o.floor, { tex: 'sand' }), 0, 0, 0); };
   B.nozzles = function (g, w, h, d, P) { for (var i = 0; i < 6; i++) cyl(g, 0.03, 0.03, 0.06, m('#8a8a90', { metal: 0.7 }), (i / 5 - 0.5) * w, 0, 0); };
   B.road = function (g, w, h, d, P, o) { box(g, w, 0.02, d, m(o && o.color || '#5a5650', { tex: o && o.tex || 'stone', rx: 3, ry: 2 }), 0, 0, 0); };
-  B.icicles = function (g, w, h, d, P) { for (var i = 0; i < Math.round(w / 0.25); i++) { var c = cyl(g, 0.0, 0.05, 0.3 + (i * 37 % 5) * 0.1, m('#d8eef8', { transparent: true, opacity: 0.85 }), -w / 2 + i * 0.25, -0.5, 0); } };
+  B.icicles = function (g, w, h, d, P, o) { var k = o && o.scale || 1; for (var i = 0; i < Math.round(w / 0.25); i++) { var len = (0.3 + (i * 37 % 5) * 0.1) * k * (k > 1 ? (0.6 + (i * 53 % 7) / 10) : 1); cyl(g, 0.0, 0.05 * Math.min(2, k), len, m('#d8eef8', { transparent: true, opacity: 0.85 }), -w / 2 + i * 0.25, k > 1 ? -len : -0.5, 0); } };
   B.portal = function (g, w, h, d, P) { var st = m('#5a5a5e', { tex: 'stone' }); box(g, 0.6, h, 1, st, -w / 2, 0, 0); box(g, 0.6, h, 1, st, w / 2, 0, 0); box(g, w + 0.6, 0.6, 1, st, 0, h, 0); box(g, w, h, 0.05, m('#060608'), 0, 0, -0.4); };
   B.mound = function (g, w, h, d, P, o) { var s = K.sphere(g, 1, m(o && o.color || '#eef2f6', { tex: 'snow' }), 0, 0, 0); s.scale.set(w / 2, h, d / 2); };
   B.mountain = function (g, w, h, d, P, o) { var c = cyl(g, 0, w / 2, h, m(o && o.color || '#5a6070', { tex: 'rock' }), 0, 0, 0, K.voxel() ? 5 : 8); if (o && o.snow) cyl(g, 0, w * 0.17, h * 0.34, m('#f2f4f8'), 0, h * 0.66, 0, K.voxel() ? 5 : 8); };

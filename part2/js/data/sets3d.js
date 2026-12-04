@@ -40,20 +40,24 @@
       } },
 
     tunnel: { kind: 'outdoor', snow: true, P: SNOW, W: 16, backdrop: { h: 9, color: '#5a5a60', tex: 'rock' },
-      anchors3d: { portal: { type: 'portal', w: 4.2, h: 4.2, d: 1.2, z: -3.4 }, icicles: { type: 'icicles', place: 'floor', y: 4.0, w: 4.2, z: -2.7, noCollide: true }, avalanche: { type: 'mound', w: 3.6, h: 1.6, d: 2.4, z: -1.4 },
+      anchors3d: { portal: { type: 'portal', w: 4.2, h: 4.2, d: 1.2, z: -3.4 }, icicles: { type: 'icicles', place: 'floor', y: 4.0, w: 4.2, z: -2.7, noCollide: true, opts: { scale: 3 } }, avalanche: { type: 'mound', place: 'floor', x: 4.2, w: 1.6, h: 0.5, d: 1.2, z: -1.6 },
         bus_stop: { type: 'generic', w: 0.2, h: 2.0 }, road: { type: 'road', place: 'flat', w: 4.2, d: 8, z: 1.2, opts: { color: '#c8ccd4', tex: 'snow' } } },
       extra: function (g, set, K, PR) { mountains(g, set, K, PR, -30); trees(g, set, K, PR, 4, -2, 34, 6); } },
 
     bridge: { kind: 'outdoor', snow: true, ground: false, P: SNOW, W: 14, zb: -2.2, zf: 5,
       spawn: { x: 0, z: 3.4 },
-      anchors3d: { pillar: { type: 'generic', w: 0.5, h: 3.2, x: -2.0, z: 3.6 }, nameplate: { type: 'plate', place: 'floor', x: -2.0, z: 3.85, y: 1.5, w: 0.5, h: 0.2, label: '白蛾桥', labelH: 0.12 },
-        shimenawa: { type: 'shimenawa', place: 'floor', x: 0, y: 3.0, z: 3.6, w: 4.2, noCollide: true }, anchor: { type: 'rocks', x: -3.6, z: 2.6, w: 2.2, h: 0.8 },
-        main_cable: { type: 'none', place: 'flat' }, deck: { type: 'none', place: 'flat', x: 0, z: -2 }, lamps: { type: 'lantern', place: 'floor', x: 1.45, z: -1, w: 0.3, h: 1.4 },
-        far_tunnel: { type: 'portal', place: 'far', x: 0, z: -34, w: 4, h: 4 }, junction_box: { type: 'crate', x: 2.4, z: 3.2, w: 0.5, h: 0.7 }, valley: { type: 'none', place: 'flat', x: 2.8, z: 0.5 } },
+      // 剧本：两根主索从对岸桥头石柱斜拉过来；桥面上每隔几步挂一盏小灯，二十几盏里只亮三四盏；
+      // 锚碇上缠着新注连绳；桥头有灰色铁皮接线箱；铜铭牌锈成绿色「白蛾桥　昭和五十七年十月竣工」。
+      anchors3d: { pillar: { type: 'generic', w: 0.5, h: 3.2, x: -1.8, z: 3.6 }, nameplate: { type: 'plate', place: 'floor', x: -1.8, z: 3.87, y: 1.4, w: 0.9, h: 0.2, label: '白蛾桥　昭和五十七年十月竣工', labelH: 0.055, labelColor: '#e8e4d0', opts: { color: '#5a7a60' } },
+        shimenawa: { type: 'shimenawa', place: 'floor', x: -3.6, y: 0.62, z: 3.32, w: 1.6, noCollide: true }, anchor: { type: 'anchorBlock', x: -3.6, z: 2.6, w: 2.0, h: 0.9, d: 1.4 },
+        main_cable: { type: 'none', place: 'floor', x: -1.8, y: 2.6, z: 1.0 }, deck: { type: 'none', place: 'flat', x: 0, z: -2 }, lamps: { type: 'none', place: 'floor', x: 1.5, y: 1.2, z: -1.0 },
+        far_tunnel: { type: 'portal', place: 'far', x: 0, z: -34, w: 4, h: 4 }, junction_box: { type: 'cabinet', x: 2.6, z: 3.2, w: 0.5, h: 0.8, d: 0.3, opts: { color: '#7a7e86' } }, valley: { type: 'none', place: 'flat', x: 0.6, z: 1.8 } },
       variants: { cut: { anchors3d: null } },
       extra: function (g, set, K, PR, variant) {
-        // 只能走在桥面与近岸上
+        var cut = variant === 'cut', cab = K.mat('#2a2a30'), dm = K.mat({ color: '#5a4836', tex: 'planks_v', rx: 2, ry: 10 }), stn = K.mat({ color: '#6a6a70', tex: 'stone' });
+        // 只能走在桥面与近岸上（cut：只能走到桥头）
         set.colliders.push({ x0: -30, x1: -1.4, z0: -40, z1: 2.9 }, { x0: 1.4, x1: 30, z0: -40, z1: 2.9 });
+        if (cut) set.colliders.push({ x0: -2, x1: 2, z0: -40, z1: 2.0 });
         // 谷底与两岸山崖
         K.box(g, 80, 0.2, 80, K.mat({ color: '#e8ecf2', tex: 'snow', rx: 20, ry: 20 }), 0, -26, -10).castShadow = false;
         K.box(g, 40, 0.2, 12, K.mat({ color: '#e2e6ec', tex: 'snow', rx: 10, ry: 4 }), 0, -0.2, 9.0).castShadow = false;
@@ -61,21 +65,32 @@
         var cl = K.group(g, -11, -26, 2); PR.B.cliff(cl, 16, 26, 8, set.P, { color: '#5a5a62' });
         var cr = K.group(g, 11, -26, 2); PR.B.cliff(cr, 16, 26, 8, set.P, { color: '#5a5a62' });
         trees(g, set, K, PR, 6, -36, 30, 7); mountains(g, set, K, PR, -60);
-        // 桥面、钢索与扶手。cut 变体：中段被砍断，只剩两头垂下的残桥
-        var cut = variant === 'cut', cab = K.mat('#2a2a30'), dm = K.mat({ color: '#5a4836', tex: 'planks_v', rx: 2, ry: 10 });
-        var segs = cut ? [[3.0, -12], [-22, -32]] : [[3.0, -32]];
-        segs.forEach(function (sg) {
-          var len = sg[0] - sg[1], zc = (sg[0] + sg[1]) / 2;
-          K.box(g, 3.2, 0.3, len, dm, 0, -0.3, zc).castShadow = false;
-          [-1.5, 1.5].forEach(function (x) {
-            K.box(g, 0.05, 0.05, len, cab, x, 1.1, zc).castShadow = false;
-            for (var z = sg[0]; z > sg[1]; z -= 1.6) K.box(g, 0.04, 1.1, 0.04, cab, x, 0, z);
-          });
-        });
-        if (cut) {
-          var e1 = K.box(g, 3.2, 0.3, 3, dm, 0, -1.6, -13.2); e1.rotation.x = -0.9;
-          var e2 = K.box(g, 3.2, 0.3, 3, dm, 0, -1.6, -20.8); e2.rotation.x = 0.9;
-          set.colliders.push({ x0: -2, x1: 2, z0: -40, z1: -11.6 });
+        // 桥头石柱：近岸右侧一根（左侧那根是 pillar 锚点），对岸两根
+        K.box(g, 0.5, 3.2, 0.5, stn, 1.8, 0, 3.6); K.box(g, 0.5, 3.2, 0.5, stn, -1.8, 0, -32.6); K.box(g, 0.5, 3.2, 0.5, stn, 1.8, 0, -32.6);
+        function cable(x0, y0, z0, x1, y1, z1, sag) { // 用短段拼一条下垂的钢索
+          var n = 24, prev = null;
+          for (var i = 0; i <= n; i++) {
+            var t = i / n, p = new THREE.Vector3(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * sag, z0 + (z1 - z0) * t);
+            if (prev) { var mid = prev.clone().add(p).multiplyScalar(0.5), len = prev.distanceTo(p), sg = K.box(g, 0.09, 0.09, len, cab, mid.x, mid.y - 0.045, mid.z); sg.lookAt(p.x, p.y - 0.045, p.z); sg.castShadow = false; }
+            prev = p;
+          }
+        }
+        var THREE = window.THREE, lampOn = K.glow('#ffd890'), lampOff = K.mat('#4a4e5a');
+        if (!cut) {
+          // 完整的吊桥：桥面、扶手、两根主索、二十二盏小灯（亮着四盏）
+          K.box(g, 3.2, 0.3, 35, dm, 0, -0.3, -14.5).castShadow = false;
+          [-1.5, 1.5].forEach(function (x) { K.box(g, 0.05, 0.05, 35, cab, x, 1.1, -14.5).castShadow = false; for (var z = 3.0; z > -32; z -= 1.6) K.box(g, 0.04, 1.1, 0.04, cab, x, 0, z); });
+          cable(-1.8, 3.2, 3.6, -1.8, 3.2, -32.6, 2.4); cable(1.8, 3.2, 3.6, 1.8, 3.2, -32.6, 2.4);
+          var LIT = { 2: 1, 7: 1, 13: 1, 18: 1 };
+          for (var l = 0; l < 22; l++) { var lz = 2.2 - l * 1.55, lx = l % 2 ? 1.5 : -1.5; K.box(g, 0.08, 0.12, 0.08, LIT[l] ? lampOn : lampOff, lx, 1.0, lz); }
+        } else {
+          // 主索在村侧锚碇处断开：断索软软地垂在雪地上；桥面整个翻下去，挂在对岸石柱上，垂进谷底
+          K.box(g, 3.2, 0.3, 1.0, dm, 0, -0.3, 2.5).castShadow = false;
+          for (var i2 = 0; i2 < 10; i2++) { var t2 = i2 / 9, c2 = K.box(g, 0.09, 0.09, 0.5, cab, -2.6 + t2 * 1.6 + Math.sin(t2 * 5) * 0.3, 0.02, 2.2 - t2 * 1.8); c2.rotation.y = Math.cos(t2 * 5) * 0.6; }
+          var hd = K.group(g, 0, -0.1, -32.3); hd.rotation.x = -1.42;
+          K.box(hd, 3.2, 0.3, 22, dm, 0, 0, 11).castShadow = false;
+          [-1.5, 1.5].forEach(function (x) { K.box(hd, 0.05, 0.05, 22, cab, x, 1.1, 11); for (var k = 0; k < 7; k++) K.box(hd, 0.08, 0.12, 0.08, lampOff, x, 1.0, 1.5 + k * 3.1); });
+          cable(-1.8, 3.2, -32.6, -1.6, -14, -30.8, 0.6); cable(1.8, 3.2, -32.6, 1.6, -14, -30.8, 0.6);
         }
       } },
 
@@ -145,11 +160,20 @@
       anchors3d: { hall: { type: 'shrineHall', w: 7, h: 4.6, d: 4, z: -4 }, bell_rope: { type: 'ropes', place: 'floor', y: 0.8, z: -1.9, w: 0.2, h: 1.8, noCollide: true }, offering_box: { type: 'offeringBox', w: 1.4, z: -1.2 },
         storeroom: { type: 'storehouse', w: 2.6, h: 3.0, d: 2.4 }, shamusho: { type: 'hut', w: 3, h: 2.6, d: 2.4 } },
       extra: function (g, set, K, PR) { trees(g, set, K, PR, 6, -9, 30, 8); var b = K.group(g, 0, 3.6, -2.0); PR.B.bell(b, 0.4, 0.4, 0.4, set.P); } },
+    // 剧本（第四章）：舞台后侧一条两三步长、有顶的短廊通到面藏，廊下地面是干的；
+    // 真壁仰躺在面藏的地板上；面藏墙上原本挂着两只白蛾面具，案发后只剩一只。
     kagura: { kind: 'outdoor', snow: true, P: SNOW_DUSK, W: 18,
-      anchors3d: { stage: { type: 'stage', w: 6, h: 3.0, d: 3.6, z: -3 }, eaves: { type: 'none', place: 'floor', z: -1 }, snow_lanterns: { type: 'snowLanterns', w: 2 }, steps_top: { type: 'stairs', w: 2.4, h: 0.6, d: 1.2 },
-        passage: { type: 'none', place: 'floor', z: -3 }, mask_store: { type: 'storehouse', w: 2.8, h: 3.0, d: 2.4, z: -2.6 }, masks: { type: 'masks', place: 'floor', y: 1.2, z: -1.3, w: 1.0, h: 0.6, noCollide: true },
-        body: { type: 'body', place: 'flat', z: 1.0 } },
-      extra: function (g, set, K, PR) { trees(g, set, K, PR, 6, -8, 32, 8); } },
+      anchors3d: { stage: { type: 'stage', w: 6, h: 3.0, d: 3.6, x: -2.2, z: -3 }, eaves: { type: 'none', place: 'floor', x: -2.2, z: -1 }, snow_lanterns: { type: 'snowLanterns', w: 2 }, steps_top: { type: 'stairs', w: 2.4, h: 0.6, d: 1.2 },
+        passage: { type: 'none', place: 'floor', x: 2.9, y: 1.0, z: -3 }, mask_store: { type: 'shed', x: 6.4, z: -2.8, w: 3.0, h: 2.8, d: 2.6, opts: { wall: '#e8e4d8', roof: '#3a3238', floor: '#7a6448', snow: true } },
+        masks: { type: 'masks', place: 'floor', x: 6.4, y: 1.2, z: -3.95, w: 1.6, h: 0.6, noCollide: true, opts: { list: ['#f4f2ec', null, '#c8803a', '#f0e0d0'] } },
+        body: { type: 'body', place: 'flat', x: 6.2, z: -2.6 } },
+      extra: function (g, set, K, PR) {
+        trees(g, set, K, PR, 6, -8, 32, 8);
+        // 有顶的短廊（舞台右侧 → 面藏），廊下无雪
+        var wd = K.mat({ color: '#5a4634', tex: 'planks_v' });
+        K.box(g, 4.0, 0.08, 1.2, wd, 2.9, 0.4, -3.0); K.box(g, 4.2, 0.1, 1.5, K.mat({ color: '#2a2a30', tex: 'roof' }), 2.9, 2.3, -3.0); K.box(g, 4.2, 0.12, 1.4, K.mat({ color: '#eef2f6', tex: 'snow' }), 2.9, 2.4, -3.0);
+        [[1.0, -3.55], [1.0, -2.45], [4.8, -3.55], [4.8, -2.45], [2.9, -3.55], [2.9, -2.45]].forEach(function (p2) { K.box(g, 0.1, 1.9, 0.1, wd, p2[0], 0.4, p2[1]); });
+      } },
     snow_prison: { kind: 'cave', W: 11, H: 3.4, P: { wall: '#a8c0d0', floor: '#8aa0b0', floorTex: 'snow', rock: '#9ab4c4', hemi: 0.5, hemiSky: '#c8e0f0', hemiGround: '#2a3a48', bg: '#0a1218', fog: ['#0a1218', 8, 24] },
       anchors3d: { ice_walls: { type: 'none', place: 'wall' }, lattice: { type: 'lattice', w: 5.2, h: 2.6, z: -0.6 }, straw: { type: 'futon', place: 'flat', w: 2.6, d: 1.0, z: -2.4, opts: { blanket: '#b89a5a' } },
         lantern: { type: 'lantern', place: 'floor', y: 1.6, w: 0.3, h: 0.5, noCollide: true }, door: { type: 'door', place: 'floor', ry: -Math.PI / 2, x: 5.1, z: 0.5 } } },
@@ -245,6 +269,14 @@
     var s = DM.SETS3D[k];
     if (s.variants) Object.keys(s.variants).forEach(function (v) { if (s.variants[v].anchors3d === null) delete s.variants[v].anchors3d; });
   });
+  // 变体里只改个别锚点：在原场景修正的基础上覆盖
+  function vary(id, v, patch) {
+    var src = DM.SETS3D[id].anchors3d || {}, a = {}, k; for (k in src) a[k] = src[k];
+    for (k in patch) a[k] = patch[k] === null ? undefined : m(src[k] || {}, patch[k]);
+    DM.SETS3D[id].variants[v].anchors3d = a;
+  }
+  // 白蛾桥 cut：注连绳被割成两截搭在锚碇上、垂饰贴在雪地上
+  vary('bridge', 'cut', { shimenawa: { y: 0.02, z: 3.6, w: 2.2 } });
 })();
 
 /* 「移动」时打开的村子沙盘：每个区域放一个小模型（雪地） */
