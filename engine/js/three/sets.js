@@ -159,7 +159,7 @@
       grp.name = 'anchor:' + name;
       var res = null;
       if (type !== 'none' && PR.B[type]) {
-        try { res = PR.B[type](grp, w, h, d, P, merge(ov.opts || {}, { night: set.night })); } catch (e) { console.warn('prop', name, type, e); }
+        try { res = PR.B[type](grp, w, h, d, P, merge(merge({ snow: !!cfg.snow }, ov.opts || {}), { night: set.night })); } catch (e) { console.warn('prop', name, type, e); }
       }
       if (ov.label) {
         var lab = K.textSprite(ov.label, ov.labelH || 0.22, { color: ov.labelColor || '#2a1a08', size: 40 });

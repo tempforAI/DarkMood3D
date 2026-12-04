@@ -112,13 +112,13 @@
     var s = v.set; if (!s) return;
     scene.background = new THREE.Color(s.bg || '#000');
     var f = s.fog;
-    if (v.weather === 'fog') scene.fog = new THREE.FogExp2(s.outdoor ? '#8a909a' : (s.bg || '#000'), s.outdoor ? 0.06 : 0.05);
+    if (v.weather === 'fog') scene.fog = new THREE.FogExp2(s.outdoor ? (v.mode === 'title' ? (f ? f[0] : '#1a2030') : '#8a909a') : (s.bg || '#000'), v.mode === 'title' ? 0.022 : s.outdoor ? 0.06 : 0.05);
     else if (v.weather === 'blizzard') scene.fog = new THREE.FogExp2('#c8d0dc', 0.07);
     else if (v.weather === 'snow' && s.outdoor) scene.fog = new THREE.Fog(f ? f[0] : '#9aa4b0', 10, 45);
     else if (v.weather === 'rain' && s.outdoor) scene.fog = new THREE.Fog('#2a3038', 8, 40);
     else scene.fog = f ? new THREE.Fog(f[0], f[1], f[2]) : null;
     if (scene.fog && v.weather === 'blizzard') scene.background = new THREE.Color('#c8d0dc');
-    else if (scene.fog && v.weather === 'fog' && s.outdoor) scene.background = new THREE.Color('#8a909a');
+    else if (scene.fog && v.weather === 'fog' && s.outdoor && v.mode !== 'title') scene.background = new THREE.Color('#8a909a');
     applyLight();
   }
   var FILTERS = {

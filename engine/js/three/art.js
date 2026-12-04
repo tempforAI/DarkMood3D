@@ -16,11 +16,13 @@
     if (cache[k]) return cache[k];
     var c = null;
     try {
-      if (DM.HDIcon && DM.HDIcon.defs && DM.HDIcon.defs[id] && DM.HDKit) {
-        var KK = DM.HDKit, q = 1;
-        var s = KK.surface(KK.IW, KK.IW, 96 / KK.IW);
-        DM.HDIcon.defs[id](s.g, q);
-        c = s.canvas || s.c || s;
+      var HK = DM.HK || DM.HDKit, fn = DM.HDIcon && DM.HDIcon.defs && (DM.HDIcon.defs[id] || DM.HDIcon.defs.generic);
+      if (fn && HK && HK.surface) {
+        // 第二部：高清矢量图标（与 2D 版 provider.getIcon 相同的调用方式）
+        var s = HK.surface(HK.IW || 128, HK.IW || 128, 96 / (HK.IW || 128));
+        fn(s.g, { s: s.s, model: 2, tex: 1, light: 1 });
+        if (HK.noShadow) HK.noShadow(s.g);
+        c = s.canvas;
       } else if (DM.ArtIcons && DM.ArtIcons.draw) {
         var b = DM.ArtIcons.draw(id); c = b && b.toCanvas ? b.toCanvas() : b;
       }

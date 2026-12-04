@@ -398,7 +398,7 @@
     var cp = St.read('cp');
     if (cp) b('回到分歧点', function () { L.classList.add('hidden'); I.loadSnapshot(cp); });
     b('读取存档', function () { St.s = St.s || St.fresh(); M.openLoad(); });
-    b('结局一览', M.openEndings);
+    if (Object.keys(DM.ENDINGS || {}).length) b('结局一览', M.openEndings);
     b('回到标题', M.toTitle);
   };
 
@@ -422,7 +422,7 @@
     b('章节选择', chapterSelect, St.progress.reached.length < 2);
     var menu2 = el('div', 'menu2', L);
     function b2(t, fn) { var x = el('button', 'btn small', menu2, t); x.addEventListener('click', function (e) { e.stopPropagation(); DM.Audio.init(); DM.Audio.se('ok'); fn(); }); return x; }
-    b2('结局一览', M.openEndings);
+    if (Object.keys(DM.ENDINGS || {}).length) b2('结局一览', M.openEndings);   // 第一部没有分支结局
     b2('设置', function () { M.openSettings(); });
     b2('关于', about);
     var E = DM.ENDINGS || {}, n = Object.keys(E).length, got = Object.keys(E).filter(St.hasEnding).length;

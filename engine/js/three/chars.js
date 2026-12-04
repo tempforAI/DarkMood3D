@@ -174,7 +174,7 @@
     var s = Hm / 1.7;
     var child = Hm < 1.52;
     var hk = child ? 1.12 : 1;  // 孩子的头大一些
-    var rd = vox ? 0 : 1;       // 圆角开关
+    var rd = vox ? 0 : 1.8;     // 圆角程度（体素 0：直角；高清：圆润）
     var acc = v.acc || '', hs = v.hair || '', of = v.outfit || '';
     var skin = v.skin || '#e8c8a8', hairC = v.hairColor || '#222', clothC = v.outfitColor || '#555', innerC = v.inner || '#ddd';
     function M(c, o) { o = o || {}; o.color = c; return K.mat(o); }

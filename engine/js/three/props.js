@@ -309,8 +309,13 @@
   };
   B.storehouse = function (g, w, h, d, P, o) { B.house(g, w, h, d, P, { wall: '#e8e4d8', wallTex: 'plaster', roof: '#3a3238', snow: o && o.snow, dark: true }); };
   B.pond = function (g, w, h, d, P, o) {
-    var c = cyl(g, 0.5, 0.5, 0.03, m(o && o.ice ? '#b8d0dc' : '#24404a', { rough: 0.05, metal: 0.3 }), 0, 0.005, 0); c.scale.x = w; c.scale.z = d;
+    var c = cyl(g, 0.5, 0.5, 0.03, m(o && o.ice ? '#b8d0dc' : (o && o.color) || '#24404a', { rough: 0.05, metal: 0.3 }), 0, 0.005, 0); c.scale.x = w; c.scale.z = d;
     var rim = cyl(g, 0.52, 0.52, 0.02, m(P.stone || '#6a6460', { tex: 'stone' }), 0, 0, 0); rim.scale.x = w; rim.scale.z = d;
+    // 温泉：几团缓慢上升、旋转的白色热气
+    if (o && o.steam) for (var i = 0; i < 6; i++) {
+      var st = K.sphere(g, 0.35 + (i % 3) * 0.12, K.glow('#f4f6fa', 0.18), (i / 5 - 0.5) * w * 0.7, 0.4 + (i % 2) * 0.35, ((i * 7) % 5 / 4 - 0.5) * d * 0.5);
+      st.scale.y = 0.6; st.userData.spin = 0.2 + i * 0.05; st.material.depthWrite = false;
+    }
   };
   B.water = function (g, w, h, d, P, o) { var p = box(g, w, 0.02, d, m(o && o.color || '#20384a', { rough: 0.08, metal: 0.3, transparent: true, opacity: 0.92 }), 0, -0.02, 0); p.userData.wave = true; };
   B.rocks = function (g, w, h, d, P, o) { var rnd = K.rng(K.hash('rk' + w + h)); var st = m(o && o.color || P.rock || '#4a4844', { tex: 'rock' }); for (var i = 0; i < 4; i++) { var s = 0.3 + rnd() * 0.5; var r = box(g, s * w * 0.4, s * Math.max(0.4, h), s * d * 0.5, st, (rnd() - 0.5) * w * 0.7, 0, (rnd() - 0.5) * d * 0.5); r.rotation.y = rnd() * 3; } };

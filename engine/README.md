@@ -31,12 +31,15 @@
 - `js/data/characters.js`、`locations.js`、`chapters/*.js`、`freetime.js`：原作剧情数据，原样复制。
 - `js/data/endings.js`：`DM.ENDINGS`（没有分支结局就写空对象）。
 - `js/data/sets3d.js`：`DM.SETS3D`（每个场景的 3D 配置，见 part1 的写法：`kind`、`W/D/H`、墙地面材质、`anchors3d` 覆盖自动摆放）与 `DM.MAP3D`（地图沙盘每个区域放什么模型）。没写配置的场景也能自动生成。
-- 证物图标：第一部用 `js/art/{palette,pixel,icons}.js`（`DM.ArtIcons.draw(id)`）；第二部用高清矢量图标 `DM.HDIcon` + `DM.HDKit`。`art.js` 两种都认。
+- `sets3d.js` 里户外场景可写 `snow: true`：树、屋顶、石灯笼、墓碑等道具自动加雪顶；`DM.MAP3D.snow` 同理作用于沙盘。
+- 证物图标：第一部用 `js/art/{palette,pixel,icons}.js`（`DM.ArtIcons.draw(id)`）；第二部用原作的高清矢量图标 `js/hd/kit.js`（`DM.HK`）+ `js/hd/icons.js`（`DM.HDIcon`）。`art.js` 两种都认。
 
 ## 测试
 
 ```
 node tools/autoplay.js prologue --game part1 [--fail] [--walk] [--all] [--shots 目录]
+node tools/autoplay.js prologue --game part2 --all
 node part1/tools/validate.js
+node part2/tools/validate.js
 ```
 `autoplay.js` 用无头浏览器自动推进对话、跑遍调查点、解开所有小游戏（引擎提供 `DM.Games.solve()` / `DM.Games.fail()` 与 `DM.Explore.debugTrigger(i)` 测试接口），报告控制台错误。
