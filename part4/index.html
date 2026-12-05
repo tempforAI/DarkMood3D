@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>DARK MOOD 3D Ⅳ：不归谷审判</title>
+<link rel="stylesheet" href="../engine/css/style.css">
+<link rel="stylesheet" href="../engine/css/three.css">
+<link rel="stylesheet" href="css/part4.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="screen" width="960" height="540"></canvas>
+  <div id="ui"></div>
+</div>
+<noscript><p style="color:#ccc;padding:2em">本游戏需要启用 JavaScript。</p></noscript>
+
+<!-- 本作数据（剧情与 2D 原版完全相同） -->
+<script src="js/data/game.js"></script>
+<script src="js/data/characters.js"></script>
+<script src="js/data/locations.js"></script>
+<script src="js/data/endings.js"></script>
+<!-- 证物图标（沿用原作的高清矢量图标，贴在 3D 卡片上） -->
+<script src="js/art/hk.js"></script>
+<script src="js/art/icons.js"></script>
+<script src="js/art/icons3.js"></script>
+<script src="js/art/icons4.js"></script>
+<!-- 三维库（固定版本 three.js r170，本地文件，可离线 / file:// 打开） -->
+<script src="../engine/vendor/three.min.js"></script>
+<!-- 引擎 -->
+<script src="../engine/js/engine/parser.js"></script>
+<script src="../engine/js/engine/state.js"></script>
+<script src="../engine/js/engine/core.js"></script>
+<script src="../engine/js/engine/storage.js"></script>
+<!-- 音频：第四部的合成音乐（杜鹃钟的旋律、刑场、雨夜……）比共用引擎多，用本作自己的一份 -->
+<script src="js/p4/audio4.js"></script>
+<!-- 3D：模型、场景、镜头 -->
+<script src="../engine/js/three/kit.js"></script>
+<script src="../engine/js/three/chars.js"></script>
+<script src="js/p4/chars4.js"></script>
+<script src="../engine/js/three/props.js"></script>
+<script src="js/p4/props4.js"></script>
+<script src="../engine/js/three/sets.js"></script>
+<script src="js/data/sets3d.js"></script>
+<script src="../engine/js/three/hall.js"></script>
+<script src="js/p4/hall4.js"></script>
+<script src="../engine/js/three/world.js"></script>
+<script src="js/p4/world4.js"></script>
+<script src="../engine/js/three/art.js"></script>
+<script src="../engine/js/engine/ui.js"></script>
+<script src="../engine/js/engine/interp.js"></script>
+<!-- 3D：搜查、审判小游戏 -->
+<script src="../engine/js/three/explore.js"></script>
+<script src="../engine/js/three/games.js"></script>
+<script src="js/p4/games4.js"></script>
+<script src="../engine/js/engine/menus.js"></script>
+<!-- 第四部补丁：跨章证据、读档、证物图标、角色变体 -->
+<script src="js/p4/patch.js"></script>
+<!-- 自由时间事件（章节剧本按需加载） -->
+<script src="js/data/freetime.js"></script>
+<script src="../engine/js/main.js"></script>
+</body>
+</html>
