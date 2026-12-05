@@ -32,3 +32,9 @@
 ## 测试
 - 截图脚本 halltest.js（Playwright + chrome-headless-shell，swiftshader），计划 JSON {ch, steps:[{name, js, wait}]}
 - 现在控制台只有 3 个缺文件错误：sets3d.js、games4.js、part4.css 尚未写
+
+## 引擎线程的说明（2026-12-04 收到，继续时核对）
+- 每部 js/data/ 放 2D 原版数据原样不动，另加 game.js 与 sets3d.js（DM.SETS3D 每个背景 id 的 3D 修正 + DM.MAP3D 沙盘）
+- 扩展点见 engine/README.md 末尾：DM.Games.register('compare', fn(def, api))；DM.SCRIPT_COMMANDS / DM.CMDS；DM.Props3D.B.x + RULES；DM.Hall3D.样式名
+- 引擎改动：fates 表示死亡者从第 n-1 章审判起空位；judgeId 不在厅里坐着，只在说话时以红色幻影出现 —— 继续前要检查 hall4.js 的喇叭代理在新引擎下是否仍生效
+- 引擎分支已前进（含第二部进度），继续前先 rebase 到最新的 claude/darkmood3d-engine
