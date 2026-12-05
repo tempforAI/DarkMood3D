@@ -126,13 +126,39 @@
     kumagai_hut: { P: m(DOMA, { wall: '#6a5640', wallTex: 'planks_v', hemi: 0.55 }), W: 12,
       anchors3d: { rifle_rack: { type: 'ropes', y: 1.6, h: 0.6 }, stove: { type: 'stove', h: 1.0 }, stream: { type: 'none', place: 'flat' }, back_steps: { type: 'stairs', w: 1.0, h: 0.4, d: 0.6 } } },
 
+    // 水车小屋（ch1 08:50 / ch1_i_body）：小屋在岔路尽头，水渠从旁边流过；「一人多高」的水车整个冻住、挂满冰柱，下半截冻在水槽的冰里。
+    // 屋里地上嵌着石臼，木杠架在支点上，一头是木杵，另一头伸到墙边——墙那边是水车的轴，轴上有凸轮。杵悬在臼口上方一尺多。
+    // 有马侧躺在唐臼旁的稻草上，头枕在臼口里；墙上有挂铁杵的铁架；下游水渠盖着一层薄冰。
     watermill: { kind: 'outdoor', snow: true, P: SNOW_DUSK, W: 18,
-      anchors3d: { wheel: { type: 'wheel', w: 4.0, h: 4.0, d: 0.6, x: -6.4, z: -2.6, opts: { frozen: true } }, axle: { type: 'none', place: 'floor', x: -4.2, z: -2.4 },
-        icicles: { type: 'icicles', place: 'floor', x: -6.4, y: 0.8, z: -2.2, w: 3.2, noCollide: true }, sluice: { type: 'generic', w: 0.8, h: 0.8, x: -8.4, z: 0 },
-        channel: { type: 'sea', place: 'flat', x: -4, z: 1.2, w: 7, d: 1.2 }, path: { type: 'none', place: 'flat' },
-        door: { type: 'door', place: 'floor', x: 0, z: -3.4, w: 1.2, h: 2.3 }, cam: { type: 'gears', place: 'floor', x: 1.8, z: -3.0, w: 0.6, h: 0.8, y: 0.8 }, pestle: { type: 'pestle', x: 3.4, z: -2.2 }, mortar: { type: 'mortar', x: 3.4, z: -1.6 },
-        body: { type: 'body', place: 'flat', x: 3.6, z: 0.4 }, iron_rack: { type: 'generic', x: 6.6, z: -2.2, w: 0.9, h: 1.4 } },
-      extra: function (g, set, K, PR) { var h = K.group(g, 1.2, 0, -5.4); PR.B.house(h, 7, 3.2, 3.2, set.P, { wall: '#5a4a3a', roof: '#2a2420', snow: true }); trees(g, set, K, PR, 4, -8, 30, 6); } },
+      anchors3d: { wheel: { type: 'wheel', w: 2.4, h: 2.4, d: 0.6, x: -0.9, z: -2.6, ry: Math.PI / 2, opts: { frozen: true } },
+        axle: { type: 'none', place: 'floor', x: -0.4, y: 1.2, z: -2.6 },
+        icicles: { type: 'icicles', place: 'floor', x: -1.25, y: 2.3, z: -2.6, w: 2.2, ry: Math.PI / 2, noCollide: true },
+        sluice: { type: 'generic', w: 1.4, h: 0.9, d: 0.3, x: -0.9, z: -7.4 },
+        channel: { type: 'none', place: 'flat', x: -0.9, z: 2.2 }, path: { type: 'none', place: 'flat', x: 4.2, z: 2.6 },
+        door: { type: 'none', place: 'floor', x: 2.8, z: -1.0 },
+        cam: { type: 'gears', place: 'floor', x: 0.25, z: -2.6, w: 0.5, h: 0.6, y: 0.9, ry: Math.PI / 2, noCollide: true },
+        pestle: { type: 'none', place: 'floor', x: 2.4, y: 0.9, z: -2.7 }, mortar: { type: 'mortar', w: 0.8, x: 2.4, z: -2.7 },
+        body: { type: 'body', place: 'flat', w: 1.6, x: 3.35, z: -2.6 }, iron_rack: { type: 'none', place: 'floor', x: 5.3, y: 1.3, z: -3.4 } },
+      extra: function (g, set, K, PR) {
+        var wd = K.mat({ color: '#5a4634', tex: 'wood' }), ice = K.mat({ color: '#b8d4e0', rough: 0.1, metal: 0.2 });
+        // 小屋：正面敞开，便于看清屋内（剧本里莲司推开门进去）；地上铺稻草
+        var h = K.group(g, 2.8, 0, -2.6); PR.B.shed(h, 5.6, 2.8, 3.4, set.P, { wall: '#5a4a3a', roof: '#2a2420', snow: true, floor: '#a8925a' });
+        set.colliders.push({ x0: -0.05, x1: 0.05, z0: -4.3, z1: -0.9 }, { x0: 5.55, x1: 5.65, z0: -4.3, z1: -0.9 }, { x0: 0, x1: 5.6, z0: -4.4, z1: -4.2 });
+        // 唐臼：支点、木杠（杵头一端在臼上，杠尾伸到墙边的凸轮下）、悬着的木杵
+        K.box(g, 0.14, 0.95, 0.14, wd, 1.3, 0, -2.7);
+        var bm = K.box(g, 2.4, 0.14, 0.16, wd, 1.25, 1.02, -2.7); bm.rotation.z = -0.06;
+        K.box(g, 0.24, 0.85, 0.24, wd, 2.4, 0.75, -2.7);
+        // 墙上的铁架和铁杵（敲冰用）
+        K.box(g, 0.05, 0.05, 0.9, K.mat({ color: '#3a3a40', metal: 0.7 }), 5.5, 1.1, -3.4); K.box(g, 0.05, 0.05, 0.9, K.mat({ color: '#3a3a40', metal: 0.7 }), 5.5, 1.5, -3.4);
+        var ir = K.box(g, 0.05, 0.05, 1.1, K.mat({ color: '#1e1e22', metal: 0.6 }), 5.48, 1.17, -3.4);
+        // 水车下的水槽和水渠：冬天闸门留一道缝，冰底下的水还在流；下游盖着薄冰
+        K.box(g, 1.3, 0.5, 2.8, K.mat({ color: '#5a4a3a', tex: 'planks_v' }), -0.9, -0.25, -2.6);
+        K.box(g, 1.2, 0.04, 2.6, ice, -0.9, 0.0, -2.6);
+        K.box(g, 1.2, 0.03, 14, ice, -0.9, -0.02, -1.0);
+        [-1, 1].forEach(function (sd) { K.box(g, 0.18, 0.2, 14, K.mat({ color: '#dfe5ec', tex: 'snow' }), -0.9 + sd * 0.7, 0, -1.0); });
+        set.colliders.push({ x0: -1.6, x1: -0.2, z0: -8, z1: 6 });
+        trees(g, set, K, PR, 4, -8, 30, 6);
+      } },
 
     shiramine_hall: { P: m(WASHITSU, { wall: '#c8b48c', hemi: 0.55 }), W: 14, H: 4.6,
       anchors3d: { stairs: { type: 'staircase', w: 1.6, h: 2.8, d: 2.8 }, portraits: { type: 'painting', y: 3.1, w: 3.2, h: 0.7 }, documents: { type: 'lowtable', w: 2.0, h: 0.35, d: 0.9 } } },
@@ -207,10 +233,13 @@
       anchors3d: { school: { type: 'house', place: 'far', x: -8, z: -30, y: -7, w: 5, h: 3, opts: { wall: '#5a4a3a', roof: '#2a2420', snow: true } }, watchtower: { type: 'watchtower', place: 'far', x: 1, z: -34, y: -7, w: 1.6, h: 7 },
         bridge: { type: 'none', place: 'far', x: 14, z: -38, y: -7 }, lights: { type: 'none', place: 'far', x: 0, z: -28, y: -7 }, valley: { type: 'none', place: 'flat', z: -1.0 } },
       // past：1983 年的雪夜，村里三十二盏灯全亮着
-      variants: { past: { anchors3d: null, P: m(SNOW_DUSK, { bg: '#2e3048', fog: ['#2e3048', 24, 110], hemi: 0.6, hemiSky: '#c8b8b0', sun: '#ffd0a0' }) } },
+      // 基础：第五章搜查——雪天黄昏，山下只亮着十一盏灯，分校和驻在所的窗是黑的，吊桥已断、桥灯「早就不亮了」（ch5_i_lights）
+      // spring：尾声「四月，雪化了」——吊桥修好、换上新灯泡（ch5_spring 里同样是 @bg village_view，用状态钩子区分）
+      state: function (c) { return c.label === 'ch5_spring' ? 'spring' : null; },
+      variants: { past: { anchors3d: null, P: m(SNOW_DUSK, { bg: '#2e3048', fog: ['#2e3048', 24, 110], hemi: 0.6, hemiSky: '#c8b8b0', sun: '#ffd0a0' }) },
+        spring: { anchors3d: null, snow: false, deck: [24, 7, 0.6, '#5a5048', 'rock', 0, 1.3], P: m(SNOW, { bg: '#9aacc0', fog: ['#9aacc0', 30, 130], floor: '#4a4a34', floorTex: 'grass', hemi: 0.95, hemiSky: '#e8f0f8', sun: '#fff4e0', sunI: 1.0 }) } },
       extra: function (g, set, K, PR, variant) {
         // 炭烧小屋前的山崖：俯瞰下方的村子
-        var past = variant === 'past';
         set.colliders.push({ x0: -30, x1: 30, z0: -40, z1: -1.6 });
         K.box(g, 90, 0.2, 60, K.mat({ color: set.P.floor, tex: set.P.floorTex, rx: 30, ry: 20 }), 0, -7.2, -36).castShadow = false;
         var cl = K.group(g, 0, -7, -3.2); PR.B.cliff(cl, 30, 7, 3, set.P, { color: '#5a5a62' });
@@ -225,16 +254,27 @@
         }
         var order = houses.map(function (_, i) { return i; });
         for (var k = order.length - 1; k > 0; k--) { var j = Math.floor(rnd() * (k + 1)), t2 = order[k]; order[k] = order[j]; order[j] = t2; }
-        var lit = {}; order.slice(0, past ? 32 : 11).forEach(function (i) { lit[i] = 1; });
+        var past = variant === 'past', spring = variant === 'spring', snowy = !spring;
+        var lit = {}; if (!spring) order.slice(0, past ? 32 : 11).forEach(function (i) { lit[i] = 1; });
         houses.forEach(function (o, i) {
-          var h = K.group(g, o[0], -7, o[1]); PR.B.house(h, 1.8, 1.3, 1.5, set.P, { wall: '#4a3e36', roof: '#2a2420', snow: true });
-          if (lit[i]) K.box(g, 0.32, 0.26, 0.05, K.glow('#ffc070'), o[0], -6.5, o[1] + 0.8);
+          var h = K.group(g, o[0], -7, o[1]); PR.B.house(h, 1.8, 1.3, 1.5, set.P, { wall: '#4a3e36', roof: '#2a2420', snow: snowy, dark: true });
+          if (lit[i]) K.box(g, 0.32, 0.26, 0.05, K.glow('#ffc070'), o[0] + 0.36, -6.6, o[1] + 0.78);
         });
-        // 分校：1983 年窗里有光
+        if (spring) for (var q = 0; q < 26; q++) K.box(g, 1.2 + rnd() * 2, 0.04, 0.8 + rnd() * 1.4, K.mat(q % 3 ? '#5a6a3a' : '#6a7a44'), -20 + rnd() * 40, -7.08, -20 - rnd() * 18);
+        // 分校：1983 年窗里有光；2003 年「分校的窗户，是黑的」
         if (past) K.box(g, 2.4, 0.5, 0.05, K.glow('#ffd080'), -8, -5.6, -28.45);
-        // 雪葬谷上的吊桥：桥灯 1983 年一串全亮，2003 年只剩一盏
-        K.box(g, 6, 0.2, 0.8, K.mat('#4a3a2e'), 14, -6.6, -38);
-        for (var l = 0; l < 11; l++) { var on = past || l === 3; K.sphere(g, on ? 0.12 : 0.07, on ? K.glow('#ffd890') : K.mat('#3c4050'), 11.2 + l * 0.56, -6.25, -37.6); }
+        // 雪葬谷上的吊桥：1983 年桥灯一串全亮；第五章时桥已断、桥灯不亮；四月修好、换了新灯泡
+        var lamp = function (x, on) { K.sphere(g, on ? 0.12 : 0.08, on ? K.glow('#ffd890') : K.mat(spring ? '#c8ccd4' : '#3c4050'), x, -6.25, -37.6); };
+        if (past || spring) {
+          K.box(g, 6, 0.2, 0.8, K.mat(spring ? '#8a7254' : '#4a3a2e'), 14, -6.6, -38);
+          for (var l = 0; l < 11; l++) lamp(11.2 + l * 0.56, past);
+        } else {
+          // 断桥：两头各剩一截，垂向谷底
+          [[11.6, 1], [16.4, -1]].forEach(function (e) {
+            var d2 = K.group(g, e[0] - e[1] * 0.6, -6.55, -38); d2.rotation.z = e[1] * -1.15; K.box(d2, 1.6, 0.16, 0.8, K.mat('#3a3028'), e[1] * 0.8, 0, 0);
+            lamp(e[0] - e[1] * 0.4, false);
+          });
+        }
         trees(g, set, K, PR, 8, -44, 60, 8);
         mountains(g, set, K, PR, -70);
       } },

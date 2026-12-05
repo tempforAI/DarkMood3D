@@ -31,6 +31,8 @@
   B.window = function (g, w, h, d, P, o) {
     var fr = wood(P, -0.3);
     var sky = o && o.night ? '#16203a' : (P.windowSky || '#7d93ad');
+    // sealed：糊了好几层纸、外面关着雨户——不透光，也不加窗光
+    if (o && o.sealed) { box(g, w, h, 0.04, m('#9a8e78', { tex: 'shoji' }), 0, 0, -0.02); box(g, w + 0.14, 0.1, 0.14, fr, 0, -0.05, 0.02); box(g, w + 0.14, 0.08, 0.1, fr, 0, h, 0); box(g, 0.07, h, 0.1, fr, -w / 2, 0, 0); box(g, 0.07, h, 0.1, fr, w / 2, 0, 0); return null; }
     box(g, w, h, 0.04, glow(sky), 0, 0, -0.02);
     box(g, w + 0.14, 0.1, 0.14, fr, 0, -0.05, 0.02); box(g, w + 0.14, 0.08, 0.1, fr, 0, h, 0);
     box(g, 0.07, h, 0.1, fr, -w / 2, 0, 0); box(g, 0.07, h, 0.1, fr, w / 2, 0, 0);
@@ -181,6 +183,11 @@
     cyl(g, w * 0.4, w * 0.3, 0.12, gold, 0, -1.0, 0);
     for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2; box(g, 0.05, 0.14, 0.05, m('#f8f0e0'), Math.cos(a) * w * 0.38, -0.92, Math.sin(a) * w * 0.38); box(g, 0.04, 0.06, 0.04, glow('#ffd080'), Math.cos(a) * w * 0.38, -0.78, Math.sin(a) * w * 0.38); }
     return { light: { color: '#ffd8a0', intensity: 1.3, dist: 10, y: -1.0, z: 0, flicker: true } };
+  };
+  B.bulb = function (g, w, h, d, P, o) { // 天花板上的裸灯泡：没有灯罩，橙黄色的光
+    cyl(g, 0.008, 0.008, 0.7, m('#1a1a1a'), 0, -0.7, 0); cyl(g, 0.03, 0.03, 0.06, m('#2a2a2a'), 0, -0.76, 0);
+    K.sphere(g, 0.06, m('#ffd890', { emissive: '#ffa040', ei: 1.4 }), 0, -0.84, 0);
+    return { light: { color: '#ffa850', intensity: o && o.intensity || 1.3, dist: 8, y: -0.85, z: 0 } };
   };
   B.hanginglamp = function (g, w, h, d, P, o) {
     cyl(g, 0.01, 0.01, 0.6, m('#2a2a2a'), 0, -0.6, 0);
