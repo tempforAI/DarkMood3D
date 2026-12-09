@@ -21,24 +21,15 @@
     return setBg.apply(R, arguments);
   };
 
-  function chIdx() { return Math.max(0, GM.chapters.indexOf(DM.State.s && DM.State.s.chapter)); }
-  // 引擎的 fateOf 从「下一章」才把本章的遇害者算作死亡（fates 记的是从哪一章起不在场）。
-  // 但本章的审判发生在本章遇害之后，所以本章遇害的人在本章审判时也应该是遗像牌。
-  // （被关进保线车的人是在本章审判之后才被关的，所以本章审判时仍在场。）
-  function fateNow(id) {
-    var f = GM.fates && GM.fates[id], ci = chIdx();
-    var base = R.fateOf(id);
-    if (base) return base;
-    if (f && f[1] === '死亡' && ci === f[0] - 1) return '死亡';
-    return null;
-  }
+  // 缺席规则用引擎的 R.fateOf：死者从「为他开的那次审判」（第 n-1 章）起缺席，被关进保线车的人从第 n 章起缺席。
+  // 已与剧本逐章核对：第一章审判时鹤见已遇害、相马仍在场（第一章结尾才被关进保线车），以此类推。
+  function fateNow(id) { return R.fateOf(id); }
   H.p3fateNow = fateNow;
 
-  // 喇叭判官：一个假的「角色」，满足引擎审判镜头需要的接口
+  // 喇叭判官：一个假的「角色」，满足引擎审判镜头需要的接口。墙上的喇叭本身是场景物件，一直在；
+  // 这里只有喇叭口前的红光（光环、光晕、点光）。引擎只在判官说话时让它显形（H.ghost + 显隐），与第一、二部的「幻影」同一套。
   function hornJudge(pos) {
     var root = new THREE.Group(); root.position.copy(pos);
-    var gm = K.mat({ color: '#9a9a9e', metal: 0.6, rough: 0.35 });
-    var bell = K.cyl(root, 0.34, 0.08, 0.6, gm, 0, -0.3, 0.32, 20); bell.rotation.x = Math.PI / 2 + 0.35;
     var ring = K.cyl(root, 0.36, 0.36, 0.03, K.glow('#ff4a3a', 0.0), 0, -0.04, 0.6, 24); ring.rotation.x = Math.PI / 2 + 0.35; ring.material.depthWrite = false;
     var halo = K.sphere(root, 0.9, K.glow('#d02030', 0.0), 0, 0.0, 0.2); halo.material.depthWrite = false;
     var L = new THREE.PointLight('#ff5040', 0, 6, 1.6); L.position.set(0, -0.2, 0.9); root.add(L);
@@ -49,7 +40,7 @@
       setExpr: function (e) { J.expr = e; }, setPose: function (p) { J.pose = p; }, lookAt: function () {},
       update: function (dt, t) {
         var lv = (DM.P3Owl && DM.P3Owl.level) || 0;
-        bell.scale.set(1 + lv * 0.12, 1 + lv * 0.12, 1 + lv * 0.12);
+        ring.scale.set(1 + lv * 0.12, 1, 1 + lv * 0.12);
         ring.material.opacity = lv * 0.9; halo.material.opacity = lv * 0.18; L.intensity = lv * 1.6;
       }
     };
@@ -131,8 +122,7 @@
     // 判官席：检票口上方墙上的广播喇叭
     if (GM.judgeId) {
       var sp = A.speaker, hp = sp ? new THREE.Vector3(sp.group.position.x, sp.group.position.y + 0.1, sp.group.position.z + 0.1) : new THREE.Vector3(1.6, 4.0, set.zb + 0.2);
-      var J = hornJudge(hp); g.add(J.root);
-      if (sp) sp.group.visible = false;
+      var J = hornJudge(hp); J.root.visible = false; g.add(J.root);
       out.seats.push({ id: GM.judgeId, judge: true, ang: -Math.PI / 2, pos: hp.clone(), pose: 'normal', actor: J });
     }
     // 场景里的灯：彩灯闪烁

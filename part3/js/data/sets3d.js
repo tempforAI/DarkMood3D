@@ -549,6 +549,23 @@
           for (var i = 0; i < 5; i++) { var c = K.group(g, -2.4 + i * 1.3, 0.8, 0.9); K.cyl(c, 0.04, 0.05, 0.3, K.mat('#c8a860'), 0, 0, 0); K.sphere(c, 0.03, K.glow('#ffd080', 1), 0, 0.33, 0); }
           ['#e03838', '#3a70e0', '#f0c040'].forEach(function (cl, j) { K.sphere(g, 0.22, K.mat(cl), -5.2 + j * 0.4, 3.6 - j * 0.2, -3.8); });
           var tp = K.group(g, 3.4, 0, 2.6); B.p3camera(tp, 0.6, 1.4, 0.6, set.P);
+          // 第二章原文：「圣诞树下，鹤见的遗照用黑缎带围着，前面放着一只空盘子。」
+          // 「另一块，铃自己端着，走到圣诞树下，放在鹤见遗照前那只空盘子里。」——念到这一句之后盘子里才有蛋糕；
+          // 搜查时「旁边，有人放了一小杯热茶」。
+          var shrine = K.group(g, -5.1, 0, -1.6); shrine.rotation.y = 0.7;
+          K.box(shrine, 0.5, 0.55, 0.4, K.mat({ color: '#4a3424', tex: 'wood' }), 0, 0, 0);
+          var fr = K.group(shrine, 0, 0.55, -0.08); fr.rotation.x = -0.12;
+          K.box(fr, 0.26, 0.34, 0.03, K.mat('#1a1414'), 0, 0, 0);
+          var ph = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.27), new THREE.MeshBasicMaterial({ map: DM.Char3D && DM.Char3D.faceCanvas ? new THREE.CanvasTexture(DM.Char3D.faceCanvas('tsurumi')) : null, color: '#d8d4cc' }));
+          if (ph.material.map) ph.material.map.colorSpace = THREE.SRGBColorSpace;
+          ph.material._own = true; ph.position.set(0, 0.17, 0.017); fr.add(ph);
+          [[-0.1, 0.36], [0.1, 0.36]].forEach(function (q) { var rb = K.box(fr, 0.04, 0.2, 0.01, K.mat('#0a0a0c'), q[0], 0.2, 0.02); rb.rotation.z = q[0] > 0 ? -0.8 : 0.8; });
+          K.cyl(shrine, 0.11, 0.09, 0.02, K.mat('#f4f2ec'), 0, 0.55, 0.1, 20);
+          var slice = K.group(shrine, 0, 0.57, 0.1); B.p3cakeRoll(slice, 0.12, 0.08, 0.08, set.P); slice.visible = false;
+          var tea = K.group(shrine, 0.17, 0.55, 0.08); B.p3cup(tea, 0.1, 0.1, 0.1, set.P); tea.visible = false;
+          set.p3shrine = { slice: slice, tea: tea };
+          p3ShrineState(set);
+          watchShrine();
         }
       } },
 
@@ -793,6 +810,28 @@
     if (p.wash) p.wash.material.opacity = mode === 'washed' ? 0.9 : 0;
   }
   DM.P3Window = p3Window;
+
+  // 第二章派对现场：遗照前的盘子什么时候放上蛋糕、什么时候多出一杯茶（照剧本念到哪一句）
+  function progPast(test, inclusive) {
+    var S = DM.State && DM.State.s, P = S && DM.Interp && DM.Interp.progs && DM.Interp.progs[S.prog];
+    if (!S) return false;
+    if (S.chapter !== 'ch2') return DM.GAME.chapters.indexOf(S.chapter) > DM.GAME.chapters.indexOf('ch2');
+    if (!P) return false;
+    for (var i = 0; i < P.ops.length; i++) if (test(P.ops[i])) return inclusive ? (S.ip || 0) >= i : (S.ip || 0) > i;
+    return false;
+  }
+  function p3ShrineState(set) {
+    var sh = set.p3shrine; if (!sh) return;
+    // 蛋糕：念过「放在鹤见遗照前那只空盘子里」这一句之后
+    sh.slice.visible = progPast(function (o) { return o.text && o.text.indexOf('放在鹤见遗照前那只空盘子里') >= 0; });
+    // 热茶：剧本只在搜查（@explore ch2_inv）里写到「旁边，有人放了一小杯热茶」，没写谁、何时放的，所以从搜查开始才摆出来
+    sh.tea.visible = progPast(function (o) { return o.op === 'cmd' && o.cmd === 'explore' && o.args && o.args[0] === 'ch2_inv'; }, true);
+  }
+  var shrineTick = false;
+  function watchShrine() {
+    if (shrineTick || !DM.Render || !DM.Render.addTicker) return; shrineTick = true;
+    DM.Render.addTicker(function () { var st = DM.Render.set && DM.Render.set(); if (st && st.p3shrine) p3ShrineState(st); });
+  }
 
   // 变体：未写 anchors3d 的变体沿用原场景的修正；只写了部分锚点的变体与原场景的修正合并
   Object.keys(DM.SETS3D).forEach(function (k) {

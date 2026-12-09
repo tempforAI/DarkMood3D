@@ -3,7 +3,7 @@
  *   @post 名字|正文      —— 名字可含 ID，例：@post 名無しの乗客 ID:Xk3mQ9|判官女又是她ｗｗｗ
  * 面板状态写入 scene.forum，读档时恢复；只保留最近 14 帖。
  * 3D 版：面板外观是 2005 年的显像管浏览器窗口；审判中葵的笔记本电脑屏幕上同步显示（见 hall3.js，订阅 F.listen）。
- * 指令由 parser3.js 改写成带标记的 se 指令，这里接住 DM.Audio.se 执行。
+ * 指令格式由 parser3.js 登记，处理函数挂在引擎的 DM.CMDS 上（forum / post）。
  */
 (function () {
   'use strict';
@@ -99,17 +99,13 @@
   var reset = UI.resetAll;
   if (reset) UI.resetAll = function () { reset.apply(UI, arguments); F.hide(); };
 
-  // ---- 接住 parser3.js 改写出来的指令 ----
-  var MARK = DM.P3_MARK;
-  var se = DM.Audio.se;
-  if (MARK) DM.Audio.se = function (id) {
-    if (typeof id === 'string' && id.indexOf(MARK) === 0) {
-      var body = id.slice(MARK.length), k = body.indexOf('\u0002'), cmd = body.slice(0, k), arg = body.slice(k + 1);
-      if (cmd === 'forum') { var w = arg ? arg.split(' ') : []; F.set(w[0] === 'on', w.slice(1).join(' ')); }
-      else if (cmd === 'post') F.post(arg);
-      return;
-    }
-    return se.apply(this, arguments);
+  // ---- 剧本指令（引擎扩展点 DM.CMDS），行为照原作 interp.js ----
+  DM.CMDS = DM.CMDS || {};
+  DM.CMDS.forum = function (a) { F.set(a[0] === 'on', a.slice(1).join(' ')); };
+  DM.CMDS.post = function (a, op) {
+    var pv = F.post(op.text);
+    if (UI.skipping()) return;
+    return Core.wait(Math.min(1400, 380 + (pv || '').length * 18));   // 原作：每帖之后停顿一小会儿
   };
   // 读档 / 回到某个场景时恢复面板
   var apply = I.applyScene;
