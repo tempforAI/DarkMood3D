@@ -242,6 +242,15 @@
     cyl(g, 0.12, 0.16, h * 0.7, st, 0, 0.4, 0); cyl(g, w * 0.2, w * 0.15, 0.15, st, 0, 0.4 + h * 0.7, 0);
   };
   B.greenhouse = function (g, w, h, d, P, o) {
+    if (o && o.ruin) { // 废墟：只剩锈蚀歪斜的铁骨架，没有玻璃，里面长满齐腰高的野草
+      var rs = m('#5a3424', { metal: 0.3, rough: 0.8 }), rr = K.rng(K.hash('gh' + w));
+      [-0.5, -0.17, 0.17, 0.5].forEach(function (x, i) { [-1, 1].forEach(function (s) { var p = box(g, 0.06, h * 0.7, 0.06, rs, x * w, 0, s * d / 2); p.rotation.z = (rr() - 0.5) * 0.18; p.rotation.x = (rr() - 0.5) * 0.12; }); });
+      [-1, 1].forEach(function (s) { box(g, w, 0.05, 0.05, rs, 0, h * 0.7, s * d / 2); var e = box(g, w * 0.6, 0.05, 0.05, rs, -w * 0.2, h * 0.35, s * d / 2); e.rotation.z = 0.05 * s; });
+      [-0.5, 0.17].forEach(function (x) { var a = box(g, 0.05, 0.05, d * 0.6, rs, x * w, h * 0.7, d * 0.2); a.rotation.x = -0.6; var b = box(g, 0.05, 0.05, d * 0.6, rs, x * w, h * 0.7, -d * 0.2); b.rotation.x = 0.6; });
+      var rg = box(g, w * 0.7, 0.05, 0.05, rs, w * 0.12, h * 0.7 + d * 0.25, 0); rg.rotation.z = -0.12;
+      for (var q = 0; q < 14; q++) { var wh = 0.6 + rr() * 0.45; var wd = box(g, 0.3 + rr() * 0.4, wh, 0.25 + rr() * 0.4, m(q % 3 ? '#3a4a2a' : '#4a5430'), (rr() - 0.5) * w * 0.9, 0, (rr() - 0.5) * d * 0.85); wd.rotation.y = rr() * 3; }
+      return;
+    }
     var fr = m('#d8dcd8', { metal: 0.4 }), gl = m(o && o.broken ? '#7a8a80' : '#a8c8c0', { transparent: true, opacity: 0.35, rough: 0.1 });
     box(g, w, h * 0.7, d, gl, 0, 0, 0);
     var roof = box(g, w, 0.05, d * 0.6, gl, 0, h * 0.7, 0); roof.scale.y = 1;
@@ -253,8 +262,8 @@
     var st = m(P.towerColor || '#5a5460', { tex: 'stone', rx: 2, ry: 6 });
     box(g, w, h * 0.85, d, st, 0, 0, 0);
     var r = box(g, w * 1.15, h * 0.15, d * 1.15, m('#2a2430', { tex: 'roof' }), 0, h * 0.85, 0); r.scale.x = w * 0.8;
-    cyl(g, w * 0.32, w * 0.32, 0.1, m('#f0e8d4', { emissive: '#e8dcc0', ei: 0.3 }), 0, h * 0.68, d / 2).rotation.x = Math.PI / 2;
-    for (var i = 0; i < 3; i++) box(g, w * 0.18, w * 0.3, 0.04, glow('#ffd080', 0.8), 0, h * (0.2 + i * 0.15), d / 2 + 0.01);
+    if (!(o && o.noFace)) cyl(g, w * 0.32, w * 0.32, 0.1, m('#f0e8d4', { emissive: '#e8dcc0', ei: 0.3 }), 0, h * 0.68, d / 2).rotation.x = Math.PI / 2;
+    if (!(o && o.noLit)) for (var i = 0; i < 3; i++) box(g, w * 0.18, w * 0.3, 0.04, glow('#ffd080', 0.8), 0, h * (0.2 + i * 0.15), d / 2 + 0.01);
   };
   B.gears = function (g, w, h, d, P) {
     var br = m('#8a6a3a', { metal: 0.7, rough: 0.4 });
@@ -279,7 +288,18 @@
   };
   B.cage = function (g, w, h, d, P) { var mt = m('#2a2a30', { metal: 0.6, rough: 0.4 }); box(g, w, 0.1, 0.1, mt, 0, 0, d / 2); box(g, w, 0.1, 0.1, mt, 0, h - 0.1, d / 2); for (var i = 0; i <= 8; i++) box(g, 0.05, h, 0.05, mt, -w / 2 + i * w / 8, 0, d / 2); box(g, 0.05, h, d, mt, -w / 2, 0, 0); box(g, 0.05, h, d, mt, w / 2, 0, 0); box(g, w * 0.6, 0.1, d * 0.5, m('#a8904a', { tex: 'roof' }), 0, 0, -d * 0.1); };
   B.wineRack = function (g, w, h, d, P) { var wd = wood(P, -0.1); box(g, w, h, d, wd, 0, 0, -0.05); var rows = 5, cols = Math.round(w / 0.25); for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) { var b = cyl(g, 0.05, 0.05, 0.05, m(r % 2 ? '#1e3a1e' : '#3a1218'), -w / 2 + (c + 0.5) * w / cols, 0, d / 2 - 0.02); b.rotation.x = Math.PI / 2; b.position.y = (r + 0.5) * h / rows; } };
-  B.knifeRack = function (g, w, h, d, P) { box(g, w, 0.08, 0.05, wood(P, -0.2), 0, h * 0.8, 0); for (var i = 0; i < 5; i++) box(g, 0.04, h * 0.75, 0.01, m('#c8ccd0', { metal: 0.9, rough: 0.2 }), -w * 0.35 + i * w * 0.17, 0, 0.03); };
+  B.knifeRack = function (g, w, h, d, P, o) {
+    box(g, w, 0.08, 0.05, wood(P, -0.2), 0, h * 0.8, 0);
+    if (!(o && o.count)) { for (var i = 0; i < 5; i++) box(g, 0.04, h * 0.75, 0.01, m('#c8ccd0', { metal: 0.9, rough: 0.2 }), -w * 0.35 + i * w * 0.17, 0, 0.03); return; }
+    // count：按长短依次排列（由长到短）；missing：空着的槽位（从 1 数起）
+    var n = o.count, miss = o.missing || [], bl = m('#c8ccd0', { metal: 0.9, rough: 0.2 }), hd = m('#1e1614');
+    for (var k = 0; k < n; k++) {
+      var x = -w * 0.42 + k * (w * 0.84) / (n - 1), L = h * 0.75 * (1 - k * 0.45 / (n - 1));
+      box(g, 0.035, 0.03, 0.03, m('#2a1e18'), x, h * 0.8 - 0.03, 0.035);
+      if (miss.indexOf(k + 1) >= 0) continue;
+      box(g, 0.035, L * 0.68, 0.008, bl, x, h * 0.8 - 0.03 - L * 0.68, 0.035); box(g, 0.03, L * 0.3, 0.025, hd, x, h * 0.8, 0.035);
+    }
+  };
   B.records = function (g, w, h, d, P) { B.shelf(g, w, h, d, P, {}); };
   B.weights = function (g, w, h, d, P) { var mt = m('#3a3a40', { metal: 0.7 }); cyl(g, 0.01, 0.01, h, m('#8a8a80'), -0.1, 0, 0); cyl(g, 0.01, 0.01, h, m('#8a8a80'), 0.1, 0, 0); box(g, 0.18, 0.3, 0.18, mt, -0.1, h * 0.2, 0); box(g, 0.18, 0.3, 0.18, mt, 0.1, h * 0.6, 0); };
   B.violinCase = function (g, w, h, d, P) { box(g, Math.min(w, 0.8), 0.12, 0.28, m('#3a1e1a'), 0, 0, 0); };
@@ -291,7 +311,17 @@
   B.tools = function (g, w, h, d, P) { box(g, w, h, 0.04, wood(P, -0.3), 0, 0, -0.02); [[-0.3, 0.9], [0, 1.1], [0.3, 0.8]].forEach(function (q) { box(g, 0.04, q[1], 0.04, wood(P, 0.15), q[0] * w, h * 0.1, 0.05); box(g, 0.2, 0.1, 0.02, m('#5a5a60', { metal: 0.6 }), q[0] * w, h * 0.1 + q[1], 0.05); }); };
   B.blueprints = function (g, w, h, d, P) { box(g, Math.min(w, 0.9), 0.01, 0.5, m('#3a5a9a'), 0, 0, 0); box(g, Math.min(w, 0.9) * 0.8, 0.012, 0.4, m('#9ab0e0'), 0, 0, 0); };
   B.ring = function (g, w, h, d, P) { var t = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 6, 12), m('#5a5a60', { metal: 0.8 })); t.position.y = 0.2; g.add(t); box(g, 0.08, 0.3, 0.08, m('#5a5a60'), 0, -0.1, -0.06); };
-  B.railing = function (g, w, h, d, P, o) { var mt = m(o && o.rot ? '#5a4a3a' : '#3a3a40', { metal: 0.5 }); box(g, w, 0.06, 0.08, mt, 0, 1.0, 0); for (var i = 0; i <= Math.round(w / 0.4); i++) box(g, 0.04, 1.0, 0.04, mt, -w / 2 + i * 0.4, 0, 0); };
+  B.railing = function (g, w, h, d, P, o) {
+    if (o && (o.wood || o.gap)) { // wood：刷白漆的木栏杆（漆皮斑驳、木头发黑）；gap：[x0, x1] 断开的一段
+      var gp = o.gap, wm = o.wood ? m('#cfc8b8', { tex: 'planks_v' }) : m('#3a3a40', { metal: 0.5 }), dk = m('#3a3028'), ps = o.wood ? 0.09 : 0.04;
+      var seg = gp ? [[-w / 2, gp[0]], [gp[1], w / 2]] : [[-w / 2, w / 2]];
+      seg.forEach(function (sg) { var L = sg[1] - sg[0]; if (L <= 0.02) return; box(g, L, 0.08, 0.1, wm, (sg[0] + sg[1]) / 2, 0.98, 0); box(g, L, 0.06, 0.06, wm, (sg[0] + sg[1]) / 2, 0.45, 0); });
+      for (var j = 0; j <= Math.round(w / 0.4); j++) { var px = -w / 2 + j * 0.4; if (gp && px > gp[0] - 0.02 && px < gp[1] + 0.02) continue; box(g, ps, 1.0, ps, wm, px, 0, 0); if (o.wood && j % 3 === 1) box(g, ps + 0.01, 0.3, ps + 0.01, dk, px, 0.1 + (j % 2) * 0.4, 0); }
+      if (gp) { var a1 = box(g, 0.08, 0.5, 0.08, wm, gp[0] + 0.05, 0, 0); a1.rotation.z = 0.35; var a2 = box(g, 0.08, 0.35, 0.08, wm, gp[1] - 0.05, 0, 0); a2.rotation.z = -0.5; var fe = box(g, 0.03, 0.22, 0.02, m('#2a2a2e', { metal: 0.6 }), gp[0] + 0.08, 0.85, 0.06); fe.rotation.z = -0.9; }
+      return;
+    }
+    var mt = m(o && o.rot ? '#5a4a3a' : '#3a3a40', { metal: 0.5 }); box(g, w, 0.06, 0.08, mt, 0, 1.0, 0); for (var i = 0; i <= Math.round(w / 0.4); i++) box(g, 0.04, 1.0, 0.04, mt, -w / 2 + i * 0.4, 0, 0);
+  };
   B.cable = function (g, w, h, d, P, o) { var c = cyl(g, 0.025, 0.025, Math.hypot(w, h), m('#202024', { metal: 0.6 }), 0, 0, 0); c.rotation.z = Math.atan2(w, h) * (o && o.flip ? 1 : -1); c.position.y = 0; };
   B.torii = function (g, w, h, d, P, o) { var red = m(o && o.color || '#b0281c'), bk = m('#1a1416'); cyl(g, 0.16, 0.19, h, red, -w * 0.38, 0, 0); cyl(g, 0.16, 0.19, h, red, w * 0.38, 0, 0); box(g, w, 0.22, 0.32, bk, 0, h, 0); box(g, w * 0.88, 0.16, 0.24, red, 0, h * 0.8, 0); box(g, 0.24, h * 0.2, 0.08, bk, 0, h * 0.8, 0.12); };
   B.shrineHall = function (g, w, h, d, P, o) {
@@ -439,6 +469,27 @@
   B.generic = function (g, w, h, d, P) {
     var c = m(K.shade(P.wood || '#6a5040', 0.1), { tex: 'planks_v' });
     box(g, Math.min(w, 1.2), Math.min(h, 1.0), Math.min(d, 0.6), c, 0, 0, 0);
+  };
+
+  // ---- part1 ----
+  // 第一部专用：墙上的小铁门（检修口）。正面朝 +z、底边在原点；ajar：虚掩着露出一条缝
+  B.ironHatch = function (g, w, h, d, P, o) {
+    var ir = m(o && o.color || '#3a3a42', { metal: 0.6, rough: 0.5 }), rs = m('#6a3a22', { metal: 0.3 });
+    box(g, w + 0.06, h + 0.06, 0.02, m('#141416'), 0, -0.03, -0.005);
+    var dr = K.group(g, -w / 2, 0, 0.01); if (o && o.ajar) dr.rotation.y = -0.35;
+    box(dr, w, h, 0.025, ir, w / 2, 0, 0); box(dr, w * 0.8, 0.02, 0.01, rs, w / 2, h * 0.15, 0.015); box(dr, 0.03, h * 0.25, 0.02, rs, w * 0.85, h * 0.4, 0.02);
+    box(g, 0.02, h * 0.3, 0.02, m('#2a2a2e'), -w / 2 - 0.01, h * 0.12, 0.01); box(g, 0.02, h * 0.3, 0.02, m('#2a2a2e'), -w / 2 - 0.01, h * 0.58, 0.01);
+  };
+  // 第一部专用：一行沿 +x 前进的皮鞋脚印，每一步的右侧（+z）都有一个手杖孔
+  B.caneTracks = function (g, w, h, d, P, o) {
+    var st = (o && o.step) || 0.38, n = Math.floor(w / st), c = m(o && o.color || '#6a5e46'), hc = m(o && o.hole || '#3a3426');
+    for (var i = 0; i < n; i++) { var x = -w / 2 + (i + 0.5) * st, zz = i % 2 ? 0.1 : -0.1; box(g, 0.27, 0.012, 0.1, c, x, 0.003, zz); box(g, 0.08, 0.013, 0.09, c, x - 0.16, 0.003, zz); cyl(g, 0.025, 0.025, 0.014, hc, x + 0.05, 0.003, zz + 0.3); }
+  };
+  // 第一部专用：叠得整整齐齐的一条毛毯
+  B.foldedBlanket = function (g, w, h, d, P, o) {
+    var c = o && o.color || '#4a5432';
+    for (var i = 0; i < 4; i++) box(g, w, Math.max(0.02, h / 4 - 0.005), d, m(i % 2 ? K.shade(c, -0.08) : c, { tex: 'fabric' }), 0, i * h / 4, 0);
+    box(g, 0.03, h, d * 0.9, m(K.shade(c, -0.2)), w / 2, 0, 0);
   };
 
   // ---------- 名称 → 类型 ----------

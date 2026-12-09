@@ -15,7 +15,7 @@ var fs = require('fs');
 var GL_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 async function launch() {
   try { return await require('playwright').chromium.launch({ args: GL_ARGS }); } catch (e) {}
-  var core = require('playwright-core'), sc = require('@sparticuz/chromium');
+  var core = require('playwright-core'), sc = require('@sparticuz/chromium'); if (sc && sc.default) sc = sc.default; // 新版 @sparticuz/chromium 是 ES 模块
   return core.chromium.launch({ executablePath: await sc.executablePath(), args: sc.args.filter(function (a) { return !a.startsWith('--headless') && a !== '--single-process'; }).concat(GL_ARGS), headless: true });
 }
 

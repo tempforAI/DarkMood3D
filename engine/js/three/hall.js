@@ -56,15 +56,17 @@
   H.hall = function (withSeats) {
     var g = new THREE.Group(), RAD = 10.5, RING = 4.4;
     var stone = K.mat({ color: '#6a6470', tex: 'stone', rx: 8, ry: 3 }), dark = K.mat({ color: '#2a2630', tex: 'stone', rx: 6, ry: 6 });
-    var fl = K.cyl(g, RAD, RAD, 0.2, dark, 0, -0.2, 0, K.voxel() ? 24 : 48); fl.castShadow = false;
+    // 剧本：证言台下是老旧的木地板（缝里渗着煤油），只有正中央是一块刻着乌鸦的圆形石板
+    var fl = K.cyl(g, RAD, RAD, 0.2, K.mat({ color: '#4a3424', tex: 'wood', rx: 10, ry: 10 }), 0, -0.2, 0, K.voxel() ? 24 : 48); fl.castShadow = false;
     var wall = new THREE.Mesh(new THREE.CylinderGeometry(RAD, RAD, 9, K.voxel() ? 24 : 48, 1, true), K.mat({ color: '#4e4856', tex: 'brick', rx: 14, ry: 4, side: 'back' }));
     wall.position.y = 4.5; wall.receiveShadow = true; g.add(wall);
     var ceil = K.cyl(g, RAD, RAD, 0.2, K.mat('#141018'), 0, 9, 0, 24); ceil.castShadow = false;
-    // 中心的红色圆形纹章与地毯
-    K.cyl(g, 2.6, 2.6, 0.02, K.mat({ color: '#5a1018', tex: 'carpet', rx: 2, ry: 2 }), 0, 0, 0, 32);
-    K.cyl(g, 1.2, 1.2, 0.03, K.mat('#141014'), 0, 0, 0, 24);
-    var crow = K.sphere(g, 0.35, K.mat('#5a1018'), 0, 0.03, 0); crow.scale.set(0.8, 0.05, 1.2);
-    K.box(g, 1.6, 0.025, 9, K.mat({ color: '#6a1a24', tex: 'carpet', rx: 1, ry: 5 }), 0, 0, 5);
+    // 中心的圆形石板，刻着展翅的乌鸦
+    K.cyl(g, 1.3, 1.3, 0.04, K.mat({ color: '#7a7480', tex: 'stone', rx: 2, ry: 2 }), 0, 0, 0, 32);
+    var cv = K.mat('#0e0c10'), crow = K.sphere(g, 0.2, cv, 0, 0.04, 0.05); crow.scale.set(0.18, 0.01, 0.32);
+    K.sphere(g, 0.1, cv, 0, 0.04, -0.32).scale.set(0.1, 0.005, 0.1);
+    [-1, 1].forEach(function (s) { var wg = K.box(g, 0.75, 0.004, 0.16, cv, s * 0.42, 0.04, 0.0); wg.rotation.y = s * 0.35; var tf = K.box(g, 0.08, 0.004, 0.3, cv, s * 0.06, 0.04, 0.45); tf.rotation.y = s * 0.3; });
+    K.box(g, 1.6, 0.025, 8.1, K.mat({ color: '#6a1a24', tex: 'carpet', rx: 1, ry: 5 }), 0, 0, 5.45);
     // 北侧高台：彩窗下的石龛（原作里判官的声音从这里的旧喇叭落下，判官本人从不在场）
     var plat = K.mat({ color: '#3a343e', tex: 'stone', rx: 2, ry: 1 });
     K.box(g, 5, 1.8, 3, plat, 0, 0, -8.2);
@@ -92,7 +94,8 @@
       if (j % 2 === 0) pl(x * 0.92, 1.7, z * 0.92, '#ffb860', 0.9, 6, true);
     }
     // 隐门与下行楼梯（作为普通场景时的调查点）
-    var hd = K.group(g, RAD - 0.12, 0, 1.0); hd.rotation.y = -Math.PI / 2; PR.B.door(hd, 1.0, 2.4, 0.1, { wood: '#3a343e' }, { color: '#4a4652' });
+    // 剧本：墙上只有一道从地面笔直延伸到头顶高度的细缝，推了也纹丝不动
+    K.box(g, 0.3, 1.8, 0.03, K.mat('#020203'), RAD - 0.1, 0, 1.0);
     var sd = K.group(g, -RAD + 1.4, 0, 1.0); sd.rotation.y = Math.PI / 2; PR.B.stairsDown(sd, 1.4, 0.2, 1.8, { stone: '#3a343e' });
     var anchors = {
       stained_glass: { x: 0, y: 6.2, z: -10, stand: { x: 0, z: -5.6 }, place: 'wall' },
