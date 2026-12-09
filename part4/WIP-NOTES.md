@@ -38,3 +38,10 @@
 - 扩展点见 engine/README.md 末尾：DM.Games.register('compare', fn(def, api))；DM.SCRIPT_COMMANDS / DM.CMDS；DM.Props3D.B.x + RULES；DM.Hall3D.样式名
 - 引擎改动：fates 表示死亡者从第 n-1 章审判起空位；judgeId 不在厅里坐着，只在说话时以红色幻影出现 —— 继续前要检查 hall4.js 的喇叭代理在新引擎下是否仍生效
 - 引擎分支已前进（含第二部进度），继续前先 rebase 到最新的 claude/darkmood3d-engine
+
+
+## 2026-12-09 第二次暂停时的进度
+- 已重新跟上共用引擎最新版（rebase 到 1503c65，无冲突）。
+- 新写 js/data/sets3d.js：全部场所 + 变体 + 广播喇叭 helper + 木工场锥子 state + MAP3D。只过了语法检查，还没截图验证。
+- props4.js：分区开关板改为第三章/第五章列出的分区并集（去掉了臆造的「食堂」）；工具架锥子槽加白漆轮廓、o.full。
+- 下一步：截图逐个场景检查（个别 anchors3d 的 type 名还要对照引擎 PR.B 确认存在：radio, phone, kettle, knifeRack, stove, sink, mic, safe, organ, lantern, futon, lowtable, gauge, generator, boiler, tools, baskets, hatch, blueprints, stoneLantern, bench, road, plate, clockface）；然后 games4.js、part4.css、README、autoplay。
