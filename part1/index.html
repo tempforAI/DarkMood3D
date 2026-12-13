@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>DARK MOOD 3D：宵鸦岛审判</title>
+<link rel="stylesheet" href="../engine/css/style.css">
+<link rel="stylesheet" href="../engine/css/three.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="screen" width="960" height="540"></canvas>
+  <div id="ui"></div>
+</div>
+<noscript><p style="color:#ccc;padding:2em">本游戏需要启用 JavaScript。</p></noscript>
+
+<!-- 本作数据（剧情与 2D 原版完全相同） -->
+<script src="js/data/game.js"></script>
+<script src="js/data/characters.js"></script>
+<script src="js/data/locations.js"></script>
+<script src="js/data/endings.js"></script>
+<!-- 证物图标（沿用原作像素图标，挤出成体素模型） -->
+<script src="js/art/palette.js"></script>
+<script src="js/art/pixel.js"></script>
+<script src="js/art/icons.js"></script>
+<!-- 三维库（固定版本 three.js r170，本地文件，可离线 / file:// 打开） -->
+<script src="../engine/vendor/three.min.js"></script>
+<!-- 引擎 -->
+<script src="../engine/js/engine/parser.js"></script>
+<script src="../engine/js/engine/state.js"></script>
+<script src="../engine/js/engine/core.js"></script>
+<script src="../engine/js/engine/storage.js"></script>
+<script src="../engine/js/engine/audio.js"></script>
+<!-- 3D：模型、场景、镜头 -->
+<script src="../engine/js/three/kit.js"></script>
+<script src="../engine/js/three/chars.js"></script>
+<script src="../engine/js/three/props.js"></script>
+<script src="../engine/js/three/sets.js"></script>
+<script src="js/data/sets3d.js"></script>
+<script src="../engine/js/three/hall.js"></script>
+<script src="../engine/js/three/world.js"></script>
+<script src="../engine/js/three/art.js"></script>
+<script src="../engine/js/engine/ui.js"></script>
+<script src="../engine/js/engine/interp.js"></script>
+<!-- 3D：搜查、审判小游戏 -->
+<script src="../engine/js/three/explore.js"></script>
+<script src="../engine/js/three/games.js"></script>
+<script src="../engine/js/engine/menus.js"></script>
+<!-- 自由时间事件（章节剧本按需加载） -->
+<script src="js/data/freetime.js"></script>
+<script src="../engine/js/main.js"></script>
+</body>
+</html>
